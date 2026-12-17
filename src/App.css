@@ -1088,6 +1088,18 @@ button {
   aspect-ratio: 16 / 9;
 }
 
+.cinema_card.card_landscape .card_visual_box::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44%;
+  background: linear-gradient(to top, rgba(8, 10, 15, 0.82) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 3;
+}
+
 .cinema_card:hover .card_visual_box {
   border-color: rgba(99, 102, 241, 0.45);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75), 0 0 20px rgba(99, 102, 241, 0.2);
@@ -1136,21 +1148,26 @@ button {
   letter-spacing: -0.5px;
 }
 
-/* Quality Pill (4K UHD) */
+/* Quality Pill */
 .card_quality_pill {
   position: absolute;
   top: 10px;
   right: 10px;
-  background: rgba(10, 14, 23, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(6px);
-  color: #cbd5e1;
-  font-size: 9px;
+  background: rgba(8, 10, 15, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  color: #e2e8f0;
+  font-size: 9.5px;
   font-weight: 800;
-  padding: 2px 6px;
-  border-radius: 4px;
-  letter-spacing: 0.5px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  letter-spacing: 0.6px;
   z-index: 4;
+  transition: right 0.2s ease;
+}
+
+.cinema_card:hover .card_quality_pill.with_dismiss {
+  right: 42px;
 }
 
 /* Dismiss / Remove Button on Continue Watching cards */
@@ -1185,30 +1202,32 @@ button {
   transform: scale(1.15);
 }
 
-/* Clean Hover Action Overlay (No bulky Netflix circular clusters) */
+/* Clean Hover Action Overlay */
 .card_action_overlay {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     to top,
-    rgba(7, 9, 14, 0.92) 0%,
-    rgba(7, 9, 14, 0.45) 50%,
+    rgba(8, 10, 15, 0.94) 0%,
+    rgba(8, 10, 15, 0.5) 55%,
     transparent 100%
   );
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  padding: 16px;
+  padding: 16px 14px 22px;
   gap: 10px;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
   z-index: 6;
 }
 
 .card_action_overlay.active {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 
@@ -1265,20 +1284,24 @@ button {
   color: #080a0f;
 }
 
-/* Playback Progress Bar */
+/* Playback Progress Bar (Floating sleek capsule matching Cinema Amber theme) */
 .card_playback_progress_bar {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
+  bottom: 10px;
+  left: 12px;
+  right: 12px;
   height: 4px;
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.24);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
   z-index: 7;
 }
 
 .card_progress_fill {
   height: 100%;
   background: var(--accent-gradient);
+  border-radius: var(--radius-full);
 }
 
 /* Dedicated Info Box Below Card (No overlap, always razor sharp) */
@@ -1333,7 +1356,7 @@ button {
 
 .card_remaining_tag {
   margin-left: auto;
-  color: var(--accent-cyan);
+  color: var(--accent-gold);
   font-weight: 700;
   font-size: 10.5px;
 }
@@ -3632,7 +3655,7 @@ button {
 
 .card_episode_tag {
   position: absolute;
-  bottom: 10px;
+  top: 10px;
   left: 10px;
   background: rgba(8, 10, 15, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.18);

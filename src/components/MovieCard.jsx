@@ -84,6 +84,8 @@ function MovieCard({
   const ratingScore = movie.vote_average ? movie.vote_average.toFixed(1) : "7.9";
   const releaseYear = (movie.release_date || movie.first_air_date || "2024").slice(0, 4);
 
+  const hasDismiss = Boolean(isContinueWatching || movie.progress !== undefined);
+
   return (
     <div
       className={`cinema_card ${isLarge ? "card_large" : ""} ${isBackdrop ? "card_landscape" : ""}`}
@@ -108,8 +110,8 @@ function MovieCard({
           </div>
         )}
 
-        {/* 4K UHD Tag */}
-        <span className="card_quality_pill">HD</span>
+        {/* Quality Tag (Shifts left when Continue Watching X button is present) */}
+        <span className={`card_quality_pill ${hasDismiss ? "with_dismiss" : ""}`}>HD</span>
 
         {mediaType === "tv" && movie.currentSeason && (
           <span className="card_episode_tag">
@@ -118,7 +120,7 @@ function MovieCard({
         )}
 
         {/* Continue Watching: Explicit Remove Button */}
-        {(isContinueWatching || movie.progress !== undefined) && (
+        {hasDismiss && (
           <button
             className="card_dismiss_btn"
             onClick={handleRemoveFromContinue}
