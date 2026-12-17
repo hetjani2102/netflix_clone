@@ -3846,6 +3846,20 @@ button {
   gap: 14px;
 }
 
+.watch_subtitle_hint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding-left: 4px;
+}
+
+.watch_subtitle_hint code {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--accent-gold);
+}
+
 .watch_server_group {
   display: flex;
   align-items: center;

@@ -15,6 +15,7 @@ import {
   Star,
   Film,
   Tv,
+  Captions,
 } from "lucide-react";
 import YouTube from "react-youtube";
 import Navbar from "../components/Navbar";
@@ -34,19 +35,19 @@ import {
 
 const SERVERS = [
   {
-    id: "autoembed",
-    shortName: "Server 1: AutoEmbed",
-    tag: "HD Fast",
+    id: "vidsrc-me",
+    shortName: "Server 1: VidSrc (Subtitles)",
+    tag: "HD • CC",
     isEmbed: true,
     getUrl: (id, type, s, e) =>
       type === "tv"
-        ? `https://autoembed.co/tv/tmdb/${id}-${s}-${e}`
-        : `https://autoembed.co/movie/tmdb/${id}`,
+        ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}&ds_lang=en`
+        : `https://vidsrc.me/embed/movie?tmdb=${id}&ds_lang=en`,
   },
   {
     id: "2embed",
-    shortName: "Server 2: 2Embed",
-    tag: "Multi-Host",
+    shortName: "Server 2: 2Embed (Subtitles)",
+    tag: "Multi-Sub",
     isEmbed: true,
     getUrl: (id, type, s, e) =>
       type === "tv"
@@ -56,7 +57,7 @@ const SERVERS = [
   {
     id: "vidsrc-su",
     shortName: "Server 3: VidSrc SU",
-    tag: "Mirror",
+    tag: "HD • CC",
     isEmbed: true,
     getUrl: (id, type, s, e) =>
       type === "tv"
@@ -64,8 +65,18 @@ const SERVERS = [
         : `https://vidsrc.su/embed/movie/${id}`,
   },
   {
+    id: "autoembed",
+    shortName: "Server 4: AutoEmbed",
+    tag: "Fast HD",
+    isEmbed: true,
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://autoembed.co/tv/tmdb/${id}-${s}-${e}`
+        : `https://autoembed.co/movie/tmdb/${id}`,
+  },
+  {
     id: "vidsrc-pm",
-    shortName: "Server 4: VidSrc PM",
+    shortName: "Server 5: VidSrc PM",
     tag: "Backup",
     isEmbed: true,
     getUrl: (id, type, s, e) =>
@@ -96,12 +107,13 @@ function Watch() {
   const seasonParam = Number(searchParams.get("season")) || 1;
   const episodeParam = Number(searchParams.get("episode")) || 1;
 
-  const [selectedServer, setSelectedServer] = useState("autoembed");
+  const [selectedServer, setSelectedServer] = useState("vidsrc-me");
   const [reloadNonce, setReloadNonce] = useState(0);
   const [lightsOff, setLightsOff] = useState(false);
   const [dismissedNotice, setDismissedNotice] = useState(false);
 
   const [media, setMedia] = useState(null);
+  const [imdbId, setImdbId] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
   const [videoKey, setVideoKey] = useState(null);
   const [trailerLoaded, setTrailerLoaded] = useState(false);
@@ -133,15 +145,17 @@ function Watch() {
       setTrailerLoaded(false);
       setVideoKey(null);
       try {
-        const [mediaRes, videosRes, recRes] = await Promise.all([
+        const [mediaRes, videosRes, recRes, extRes] = await Promise.all([
           api.get(`/${type}/${id}?api_key=${API_KEY}`),
           api.get(`/${type}/${id}/videos?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
           api.get(`/${type}/${id}/recommendations?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
+          api.get(`/${type}/${id}/external_ids?api_key=${API_KEY}`).catch(() => ({ data: {} })),
         ]);
 
         if (cancelled) return;
         const data = mediaRes.data;
         setMedia(data);
+        setImdbId(extRes?.data?.imdb_id || null);
         setRecommendations((recRes.data?.results || []).filter((r) => r.poster_path || r.backdrop_path).slice(0, 10));
 
         const trailer = pickOfficialTrailer(videosRes.data?.results || []);
@@ -353,6 +367,8 @@ function Watch() {
                     playerVars: {
                       autoplay: 1,
                       controls: 1,
+                      cc_load_policy: 1,
+                      cc_lang_pref: "en",
                       modestbranding: 1,
                       rel: 0,
                       origin: window.location.origin,
@@ -368,7 +384,7 @@ function Watch() {
                       <button
                         type="button"
                         className="watch_notice_btn"
-                        onClick={() => setSelectedServer("autoembed")}
+                        onClick={() => setSelectedServer("vidsrc-me")}
                       >
                         Try Stream Server 1
                       </button>
@@ -433,6 +449,20 @@ function Watch() {
                 Reload
               </button>
             )}
+            <a
+              href={
+                imdbId
+                  ? `https://www.opensubtitles.org/en/search2/sublanguageid-all/imdbid-${imdbId.replace(/^tt/, "")}`
+                  : `https://www.opensubtitles.org/en/search2/moviename-${encodeURIComponent(titleText)}`
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+              className="watch_server_pill"
+              title="Download .srt subtitles if needed"
+            >
+              <Captions size={13} style={{ marginRight: 5, verticalAlign: "-2px" }} />
+              Download .srt Subtitles
+            </a>
           </div>
 
           {type === "tv" && (
@@ -456,6 +486,11 @@ function Watch() {
             </div>
           )}
         </div>
+
+        <p className="watch_subtitle_hint">
+          <Captions size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
+          Subtitles (CC) are auto-loaded on Servers 1–3. Click the <strong>CC</strong> icon inside the player to pick your language, or download an <code>.srt</code> file if using Server 4.
+        </p>
       </div>
 
       {/* Below Player: TV Episodes Picker + Title Overview + Recommendations */}
