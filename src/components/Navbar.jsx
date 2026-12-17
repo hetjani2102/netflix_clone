@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   Search,
-  Bell,
+  User,
   ChevronDown,
   LogOut,
   Users,
@@ -45,7 +45,6 @@ function Navbar({ onSwitchProfile }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [activeProfile, setActiveProfileState] = useState(getActiveProfile());
   const [allProfiles, setAllProfiles] = useState(getProfiles());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -53,7 +52,6 @@ function Navbar({ onSwitchProfile }) {
   const navigate = useNavigate();
   const searchInputRef = useRef(null);
   const profileRef = useRef(null);
-  const notifRef = useRef(null);
   const categoriesRef = useRef(null);
 
   useEffect(() => {
@@ -81,9 +79,6 @@ function Navbar({ onSwitchProfile }) {
     const handleClickOutside = (e) => {
       if (profileRef.current && !profileRef.current.contains(e.target)) {
         setProfileOpen(false);
-      }
-      if (notifRef.current && !notifRef.current.contains(e.target)) {
-        setNotificationsOpen(false);
       }
       if (categoriesRef.current && !categoriesRef.current.contains(e.target)) {
         setCategoriesOpen(false);
@@ -229,78 +224,28 @@ function Navbar({ onSwitchProfile }) {
         {/* Kids Badge indicator if active profile is kids */}
         {activeProfile.isKids && <span className="navbar_kids_badge">KIDS</span>}
 
-        {/* Notifications */}
-        <div className="notif_container" ref={notifRef}>
-          <button
-            className="icon_btn"
-            onClick={() => setNotificationsOpen(!notificationsOpen)}
-            aria-label="Notifications"
-          >
-            <Bell size={20} />
-            <span className="notif_badge">3</span>
-          </button>
-
-          {notificationsOpen && (
-            <div className="notif_dropdown">
-              <div className="notif_header">
-                <h4>Notifications</h4>
-                <span className="notif_pill">New</span>
-              </div>
-              <div className="notif_list">
-                <div
-                  className="notif_item"
-                  onClick={() => {
-                    setNotificationsOpen(false);
-                    navigate("/popular");
-                  }}
-                >
-                  <img
-                    src="https://image.tmdb.org/t/p/w200/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg"
-                    alt="New Release"
-                  />
-                  <div>
-                    <p className="notif_title">New Season Dropped!</p>
-                    <p className="notif_desc">Check out the latest trending hit show today.</p>
-                    <span className="notif_time">2 hours ago</span>
-                  </div>
-                </div>
-                <div
-                  className="notif_item"
-                  onClick={() => {
-                    setNotificationsOpen(false);
-                    navigate("/movies");
-                  }}
-                >
-                  <img
-                    src="https://image.tmdb.org/t/p/w200/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg"
-                    alt="Trending Movie"
-                  />
-                  <div>
-                    <p className="notif_title">Top 10 in Movies Today</p>
-                    <p className="notif_desc">Trending movies — watch now across multiple servers.</p>
-                    <span className="notif_time">1 day ago</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Profile Menu */}
+        {/* Account / Profile Menu */}
         <div className="profile_menu_container" ref={profileRef}>
-          <div
-            className="profile_trigger"
+          <button
+            type="button"
+            className="profile_trigger profile_pill_trigger"
             onClick={() => setProfileOpen(!profileOpen)}
+            aria-label="Account menu"
           >
-            <img src={activeProfile.avatar} alt="Profile Avatar" className="profile_avatar_img" />
-            <ChevronDown size={15} className={`chevron ${profileOpen ? "rotate" : ""}`} />
-          </div>
+            <span className="profile_icon_badge">
+              <User size={16} />
+            </span>
+            <span className="profile_trigger_name">{activeProfile.name}</span>
+            <ChevronDown size={14} className={`chevron ${profileOpen ? "rotate" : ""}`} />
+          </button>
 
           {profileOpen && (
             <div className="profile_dropdown">
               {/* Active Profile Info */}
               <div className="profile_info_card">
-                <img src={activeProfile.avatar} alt="User Avatar" />
+                <div className="profile_initial_badge">
+                  {(activeProfile.name || "U").charAt(0).toUpperCase()}
+                </div>
                 <div>
                   <p className="user_name">{activeProfile.name}</p>
                   <p className="user_badge">{activeProfile.plan}</p>
@@ -317,7 +262,9 @@ function Navbar({ onSwitchProfile }) {
                       className="profile_switch_item"
                       onClick={() => handleSelectOtherProfile(p)}
                     >
-                      <img src={p.avatar} alt={p.name} />
+                      <div className="profile_switch_initial">
+                        {(p.name || "U").charAt(0).toUpperCase()}
+                      </div>
                       <span>{p.name}</span>
                       {p.isKids && <span className="mini_kids_tag">KIDS</span>}
                     </div>

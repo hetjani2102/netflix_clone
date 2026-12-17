@@ -361,21 +361,43 @@ button {
 .profile_trigger {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   cursor: pointer;
 }
 
-.profile_avatar_img {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  object-fit: cover;
-  border: 1.5px solid rgba(255, 255, 255, 0.2);
-  transition: border-color 0.2s ease;
+.profile_pill_trigger {
+  background: rgba(15, 19, 29, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 4px 12px 4px 5px;
+  color: #e2e8f0;
+  transition: all 0.2s ease;
 }
 
-.profile_trigger:hover .profile_avatar_img {
-  border-color: var(--accent-cyan);
+.profile_pill_trigger:hover {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.profile_icon_badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile_trigger_name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f8fafc;
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chevron {
@@ -408,10 +430,34 @@ button {
   margin-bottom: 14px;
 }
 
-.profile_info_card img {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
+.profile_initial_badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(245, 158, 11, 0.08));
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
+  font-size: 17px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile_switch_initial {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .user_name {

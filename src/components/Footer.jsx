@@ -7,7 +7,7 @@ export default function Footer() {
       <div className="ott_footer_content">
         <div className="footer_top_row">
           <div className="footer_brand_block">
-            <Link to="/" className="footer_brand_logo">
+            <Link to="/home" className="footer_brand_logo">
               <span className="logo_text">MOVIES HUB</span>
               <span className="logo_pro_badge">PRO</span>
             </Link>
@@ -17,11 +17,11 @@ export default function Footer() {
           </div>
 
           <nav className="footer_nav_links" aria-label="Footer navigation">
-            <Link to="/">Home</Link>
+            <Link to="/home">Home</Link>
             <Link to="/movies">Movies</Link>
             <Link to="/tv">TV Shows</Link>
-            <Link to="/new">New &amp; Popular</Link>
-            <Link to="/mylist">My List</Link>
+            <Link to="/popular">New &amp; Popular</Link>
+            <Link to="/watchlist">My List</Link>
             <Link to="/search">Search</Link>
           </nav>
         </div>
