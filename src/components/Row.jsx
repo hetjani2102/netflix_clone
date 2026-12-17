@@ -1,4 +1,5 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import api from "../services/api";
 import MovieCard from "./MovieCard";
@@ -7,12 +8,14 @@ function Row({
   title,
   fetchUrl,
   customItems = null,
+  explorePath = null,
   isLarge = false,
   isBackdrop = false,
   isTop10 = false,
   isContinueWatching = false,
   onOpenModal,
 }) {
+  const navigate = useNavigate();
   const [movies, setMovies] = useState([]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -38,17 +41,26 @@ function Row({
     fetchMovies();
   }, [fetchUrl, customItems]);
 
-  const checkScroll = () => {
+  const checkScroll = useCallback(() => {
     if (!rowRef.current) return;
     const { scrollLeft, scrollWidth, clientWidth } = rowRef.current;
-    setCanScrollLeft(scrollLeft > 20);
-    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 20);
-  };
+    setCanScrollLeft(scrollLeft > 12);
+    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 12);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(checkScroll, 100);
+    window.addEventListener("resize", checkScroll);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("resize", checkScroll);
+    };
+  }, [movies, checkScroll]);
 
   const handleScroll = (direction) => {
     if (!rowRef.current) return;
     const { clientWidth } = rowRef.current;
-    const scrollDistance = clientWidth * 0.75;
+    const scrollDistance = Math.max(300, clientWidth * 0.8);
     rowRef.current.scrollBy({
       left: direction === "left" ? -scrollDistance : scrollDistance,
       behavior: "smooth",
@@ -65,14 +77,37 @@ function Row({
     <div className={`stream_row ${isTop10 ? "row_ranked" : ""}`}>
       <div className="row_header">
         <div className="row_title_group">
-          {isTop10 && <span className="row_category_pill">TRENDING</span>}
+          {isTop10 && <span className="row_category_pill">TOP 10</span>}
           <h2 className="row_title">{title}</h2>
         </div>
-        <span className="row_explore_link">Explore Category ›</span>
+        {explorePath && (
+          <button
+            type="button"
+            className="row_explore_link"
+            onClick={() => navigate(explorePath)}
+          >
+            See All ›
+          </button>
+        )}
       </div>
 
-      <div className="row_grid_wrapper">
-        <div className="row_grid">
+      <div className="row_slider_wrapper">
+        {canScrollLeft && (
+          <button
+            type="button"
+            className="row_arrow arrow_left"
+            onClick={() => handleScroll("left")}
+            aria-label="Scroll Left"
+          >
+            <ChevronLeft size={26} />
+          </button>
+        )}
+
+        <div
+          className="row_slider"
+          ref={rowRef}
+          onScroll={checkScroll}
+        >
           {movies.map((movie, index) => (
             <MovieCard
               key={`${movie.id}-${index}`}
@@ -86,6 +121,17 @@ function Row({
             />
           ))}
         </div>
+
+        {canScrollRight && (
+          <button
+            type="button"
+            className="row_arrow arrow_right"
+            onClick={() => handleScroll("right")}
+            aria-label="Scroll Right"
+          >
+            <ChevronRight size={26} />
+          </button>
+        )}
       </div>
     </div>
   );

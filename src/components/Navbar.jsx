@@ -22,7 +22,9 @@ import {
   getProfiles,
   setActiveProfile,
   resetProfileSession,
+  clearUserCache,
 } from "../services/storage";
+import { clearAuthSession } from "../services/backend";
 import { showToast } from "./Toast";
 
 const HEADER_CATEGORIES = [
@@ -117,7 +119,8 @@ function Navbar({ onSwitchProfile }) {
   };
 
   const logout = () => {
-    localStorage.removeItem("isLoggedIn");
+    clearAuthSession();
+    clearUserCache();
     resetProfileSession();
     showToast("Signed out successfully", "info");
     navigate("/");

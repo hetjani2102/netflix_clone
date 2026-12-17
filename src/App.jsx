@@ -1,5 +1,7 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
+import { hydrateFromServer } from "./services/storage";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 import Login from "./pages/Login";
 import Home from "./pages/Home";
@@ -13,9 +15,14 @@ import Popular from "./pages/Popular";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
+  useEffect(() => {
+    hydrateFromServer();
+  }, []);
+
   return (
     <HashRouter>
-      <Routes>
+      <ErrorBoundary>
+        <Routes>
         {/* Public Login Route */}
         <Route path="/" element={<Login />} />
 
@@ -105,6 +112,7 @@ function App() {
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </ErrorBoundary>
     </HashRouter>
   );
 }

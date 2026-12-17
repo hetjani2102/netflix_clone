@@ -6,6 +6,7 @@ import Navbar from "../components/Navbar";
 import ToastContainer, { showToast } from "../components/Toast";
 import api from "../services/api";
 import { API_KEY } from "../services/requests";
+import { getOfficialTrailers } from "../utils/trailers";
 import { addToWatchlist, removeFromWatchlist, isInWatchlist, toggleLike, isLiked } from "../services/storage";
 
 function MovieDetails() {
@@ -35,14 +36,14 @@ function MovieDetails() {
 
         setMovie(movieRes.data);
         setCredits(creditsRes.data);
-        setVideos(videosRes.data?.results || []);
+        setVideos(getOfficialTrailers(videosRes.data?.results || []));
         setSimilar(similarRes.data?.results || []);
         setInList(isInWatchlist(id));
         setLiked(isLiked(id));
 
         if (type === "tv") {
-          const sRes = await api.get(`/tv/${id}/season/${selectedSeason}?api_key=${API_KEY}`);
-          setSeasonData(sRes.data);
+          const sRes = await api.get(`/tv/${id}/season/${selectedSeason}?api_key=${API_KEY}`).catch(() => null);
+          setSeasonData(sRes?.data || null);
         }
       } catch (error) {
         console.error("Failed to load details", error);
@@ -263,10 +264,10 @@ function MovieDetails() {
           </div>
         )}
 
-        {/* Official Trailers & Teasers */}
+        {/* Official Trailers */}
         {videos.length > 0 && (
           <div className="details_section">
-            <h2 className="section_header">Official Trailers & Teasers</h2>
+            <h2 className="section_header">Official Trailers</h2>
             <div className="details_trailers_grid">
               {videos.slice(0, 3).map((vid) => (
                 <div key={vid.id} className="trailer_embed_box">
@@ -294,7 +295,7 @@ function MovieDetails() {
                 <div
                   key={item.id}
                   className="similar_poster_card"
-                  onClick={() => navigate(`/movie/${item.id}/${type}`)}
+                  onClick={() => navigate(`/movie/${item.id}/${item.media_type || type}`)}
                 >
                   <img
                     src={`https://image.tmdb.org/t/p/w400${item.poster_path || item.backdrop_path}`}

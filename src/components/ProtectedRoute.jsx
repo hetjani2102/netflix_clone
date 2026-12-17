@@ -1,12 +1,10 @@
 import { Navigate } from "react-router-dom";
+import { getAuthToken } from "../services/backend";
 
 function ProtectedRoute({ children }) {
-  const isLoggedIn =
-    localStorage.getItem("isLoggedIn");
+  const token = getAuthToken();
 
-  return isLoggedIn
-    ? children
-    : <Navigate to="/" />;
+  return token ? children : <Navigate to="/" replace />;
 }
 
 export default ProtectedRoute;

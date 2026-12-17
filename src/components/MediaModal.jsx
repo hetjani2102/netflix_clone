@@ -4,6 +4,7 @@ import { X, Play, Plus, Check, ThumbsUp, Volume2, VolumeX, Star, RotateCcw } fro
 import YouTube from "react-youtube";
 import api from "../services/api";
 import { API_KEY } from "../services/requests";
+import { getOfficialTrailers, pickOfficialTrailer } from "../utils/trailers";
 import { addToWatchlist, removeFromWatchlist, isInWatchlist, toggleLike, isLiked } from "../services/storage";
 import { showToast } from "./Toast";
 
@@ -24,12 +25,19 @@ function MediaModal({ media, onClose, onSelectMedia }) {
 
   const navigate = useNavigate();
   const playerRef = useRef(null);
+  const fadeTimerRef = useRef(null);
 
   const id = media?.id;
   const type =
     media?.media_type === "tv" || media?.first_air_date || media?.number_of_seasons
       ? "tv"
       : "movie";
+
+  useEffect(() => {
+    return () => {
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+    };
+  }, [id]);
 
   useEffect(() => {
     if (!id) return;
@@ -42,27 +50,21 @@ function MediaModal({ media, onClose, onSelectMedia }) {
 
     async function fetchAllDetails() {
       try {
-        const [detailsRes, creditsRes, videosRes, altVideosRes, similarRes] = await Promise.all([
+        const [detailsRes, creditsRes, videosRes, similarRes] = await Promise.all([
           api.get(`/${type}/${id}?api_key=${API_KEY}`),
           api.get(`/${type}/${id}/credits?api_key=${API_KEY}`).catch(() => ({ data: { cast: [] } })),
           api.get(`/${type}/${id}/videos?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
-          // Fallback check in case the media type is inverted
-          api.get(`/${type === "tv" ? "movie" : "tv"}/${id}/videos?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
           api.get(`/${type}/${id}/recommendations?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
         ]);
 
         setDetails(detailsRes.data);
         setCredits(creditsRes.data);
-        const vids = [
-          ...(videosRes.data?.results || []),
-          ...(altVideosRes.data?.results || []),
-        ];
-        setVideos(vids);
+        const rawVideos = videosRes.data?.results || [];
+        const officialTrailers = getOfficialTrailers(rawVideos);
+        setVideos(officialTrailers);
         setSimilar(similarRes.data?.results?.slice(0, 8) || []);
 
-        const trailer =
-          vids.find((v) => (v.type === "Trailer" || v.type === "Teaser") && v.site === "YouTube") ||
-          vids.find((v) => v.site === "YouTube");
+        const trailer = pickOfficialTrailer(rawVideos);
 
         if (trailer) {
           setTimeout(() => {
@@ -114,7 +116,22 @@ function MediaModal({ media, onClose, onSelectMedia }) {
     playerRef.current = event.target;
     playerRef.current.mute();
     playerRef.current.playVideo();
-    setIsVideoPlaying(true);
+  };
+
+  const handleStateChange = (event) => {
+    if (event.data === 1) {
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+      fadeTimerRef.current = setTimeout(() => {
+        setIsVideoPlaying(true);
+      }, 3100);
+    } else if (event.data === 2) {
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+      setIsVideoPlaying(false);
+    } else if (event.data === 0) {
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+      setVideoEnded(true);
+      setIsVideoPlaying(false);
+    }
   };
 
   const toggleSound = () => {
@@ -136,7 +153,6 @@ function MediaModal({ media, onClose, onSelectMedia }) {
     playerRef.current.seekTo(0);
     playerRef.current.playVideo();
     setVideoEnded(false);
-    setIsVideoPlaying(true);
   };
 
   const handleWatchlistToggle = () => {
@@ -177,13 +193,29 @@ function MediaModal({ media, onClose, onSelectMedia }) {
 
         {/* Modal Header / Video Preview Banner */}
         <div className="ott_modal_hero">
+          <img
+            src={
+              details?.backdrop_path || media.backdrop_path || media.poster_path
+                ? `https://image.tmdb.org/t/p/original${
+                    details?.backdrop_path || media.backdrop_path || media.poster_path
+                  }`
+                : "https://via.placeholder.com/1280x720?text=No+Preview"
+            }
+            alt={media.title || media.name}
+            className="ott_modal_hero_img"
+          />
+
           {/* Ambient Video Trailer Playing for the Chosen Movie/Series */}
-          {trailerKey && !videoEnded ? (
+          {trailerKey && !videoEnded && (
             <div className={`modal_hero_video_bg ${isVideoPlaying ? "playing" : ""}`}>
               <YouTube
                 videoId={trailerKey}
                 onReady={handlePlayerReady}
-                onEnd={() => setVideoEnded(true)}
+                onStateChange={handleStateChange}
+                onEnd={() => {
+                  setVideoEnded(true);
+                  setIsVideoPlaying(false);
+                }}
                 opts={{
                   width: "100%",
                   height: "100%",
@@ -191,31 +223,26 @@ function MediaModal({ media, onClose, onSelectMedia }) {
                     autoplay: 1,
                     controls: 0,
                     mute: 1,
-                    loop: 1,
-                    playlist: trailerKey,
+                    playsinline: 1,
+                    fs: 0,
+                    iv_load_policy: 3,
+                    cc_load_policy: 0,
                     modestbranding: 1,
                     showinfo: 0,
                     rel: 0,
                     disablekb: 1,
+                    origin: window.location.origin,
                   },
                 }}
                 className="modal_yt_frame"
               />
             </div>
-          ) : (
-            <img
-              src={`https://image.tmdb.org/t/p/original${
-                details?.backdrop_path || media.backdrop_path || media.poster_path
-              }`}
-              alt={media.title || media.name}
-              className="ott_modal_hero_img"
-            />
           )}
 
           <div className="ott_modal_hero_gradient" />
 
           {/* Sound Controls in Modal Hero */}
-          {trailerKey && (
+          {trailerKey && (isVideoPlaying || videoEnded) && (
             <div className="modal_hero_sound_controls">
               {!videoEnded ? (
                 <button
@@ -326,7 +353,7 @@ function MediaModal({ media, onClose, onSelectMedia }) {
                 className={`tab_btn ${activeTab === "trailers" ? "active" : ""}`}
                 onClick={() => setActiveTab("trailers")}
               >
-                Trailers & Clips ({videos.length})
+                Official Trailers ({videos.length})
               </button>
             )}
             {similar.length > 0 && (

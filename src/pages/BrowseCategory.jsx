@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import Row from "../components/Row";
-import Banner from "../components/Banner";
 import MovieCard from "../components/MovieCard";
 import MediaModal from "../components/MediaModal";
 import Footer from "../components/Footer";
@@ -40,36 +38,61 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
   const genreParam = searchParams.get("genre");
   const [selectedGenre, setSelectedGenre] = useState(genreParam || "all");
   const [gridItems, setGridItems] = useState([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState(null);
 
   useEffect(() => {
     if (genreParam) {
       setSelectedGenre(isNaN(genreParam) ? genreParam : Number(genreParam));
+    } else {
+      setSelectedGenre("all");
     }
-  }, [genreParam]);
+    setPage(1);
+  }, [genreParam, type]);
 
   const genres = type === "tv" ? TV_GENRES : MOVIE_GENRES;
 
   useEffect(() => {
+    let cancelled = false;
+
     async function loadGenreItems() {
-      setLoading(true);
+      if (page === 1) setLoading(true);
+      else setLoadingMore(true);
+
       try {
-        let endpoint = `/${type}/popular?api_key=${API_KEY}&page=1`;
+        let endpoint = `/${type}/popular?api_key=${API_KEY}&page=${page}`;
         if (selectedGenre !== "all") {
-          endpoint = `/discover/${type}?api_key=${API_KEY}&with_genres=${selectedGenre}&sort_by=popularity.desc`;
+          endpoint = `/discover/${type}?api_key=${API_KEY}&with_genres=${selectedGenre}&sort_by=popularity.desc&page=${page}`;
         }
         const res = await api.get(endpoint);
-        setGridItems(res.data.results || []);
+        if (cancelled) return;
+
+        const results = res.data?.results || [];
+        setGridItems((prev) => (page === 1 ? results : [...prev, ...results]));
+        setHasMore(page < (res.data?.total_pages || 1) && results.length > 0);
       } catch (err) {
         console.error("Failed to load category items", err);
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
       }
     }
 
     loadGenreItems();
-  }, [type, selectedGenre]);
+    return () => {
+      cancelled = true;
+    };
+  }, [type, selectedGenre, page]);
+
+  const handleGenreSelect = (genreId) => {
+    setSelectedGenre(genreId);
+    setPage(1);
+  };
 
   return (
     <div className="ott_category_page">
@@ -83,7 +106,7 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
           <div className="genre_dropdown_wrapper">
             <select
               value={selectedGenre}
-              onChange={(e) => setSelectedGenre(e.target.value)}
+              onChange={(e) => handleGenreSelect(e.target.value)}
               className="genre_select_dropdown"
             >
               {genres.map((g) => (
@@ -101,7 +124,7 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
             <button
               key={g.id}
               className={`genre_pill_btn ${selectedGenre == g.id ? "active" : ""}`}
-              onClick={() => setSelectedGenre(g.id)}
+              onClick={() => handleGenreSelect(g.id)}
             >
               {g.name}
             </button>
@@ -117,15 +140,30 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
             <p>Loading {pageTitle}...</p>
           </div>
         ) : (
-          <div className="category_media_grid">
-            {gridItems.map((item) => (
-              <MovieCard
-                key={item.id}
-                movie={{ ...item, media_type: type }}
-                onOpenModal={setSelectedMedia}
-              />
-            ))}
-          </div>
+          <>
+            <div className="category_media_grid">
+              {gridItems.map((item, idx) => (
+                <MovieCard
+                  key={`${item.id}-${idx}`}
+                  movie={{ ...item, media_type: type }}
+                  onOpenModal={setSelectedMedia}
+                />
+              ))}
+            </div>
+
+            {hasMore && gridItems.length > 0 && (
+              <div className="load_more_container">
+                <button
+                  type="button"
+                  className="load_more_btn"
+                  disabled={loadingMore}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  {loadingMore ? "Loading more..." : `Load More ${pageTitle}`}
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
 

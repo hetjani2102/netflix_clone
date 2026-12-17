@@ -29,31 +29,31 @@ function Footer() {
 
         <div className="footer_links_grid">
           <ul className="footer_column">
-            <li><a href="#faq">FAQ</a></li>
-            <li><a href="#investors">Investor Relations</a></li>
-            <li><a href="#privacy">Privacy</a></li>
-            <li><a href="#speedtest">Speed Test</a></li>
+            <li><button type="button" onClick={() => showToast("FAQ section coming soon", "info")}>FAQ</button></li>
+            <li><button type="button" onClick={() => showToast("Investor Relations", "info")}>Investor Relations</button></li>
+            <li><button type="button" onClick={() => showToast("Privacy Policy", "info")}>Privacy</button></li>
+            <li><button type="button" onClick={() => showToast("Connection Speed: Optimal HD", "success")}>Speed Test</button></li>
           </ul>
 
           <ul className="footer_column">
-            <li><a href="#help">Help Centre</a></li>
-            <li><a href="#jobs">Jobs</a></li>
-            <li><a href="#cookies">Cookie Preferences</a></li>
-            <li><a href="#legal">Legal Notices</a></li>
+            <li><button type="button" onClick={() => showToast("Help Centre", "info")}>Help Centre</button></li>
+            <li><button type="button" onClick={() => showToast("Careers at MoviesHub", "info")}>Jobs</button></li>
+            <li><button type="button" onClick={() => showToast("Cookie Preferences saved", "info")}>Cookie Preferences</button></li>
+            <li><button type="button" onClick={() => showToast("Legal Notices", "info")}>Legal Notices</button></li>
           </ul>
 
           <ul className="footer_column">
-            <li><a href="#account">Account</a></li>
-            <li><a href="#ways">Ways to Watch</a></li>
-            <li><a href="#corporate">Corporate Information</a></li>
-            <li><a href="#originals">Only on MoviesHub</a></li>
+            <li><button type="button" onClick={() => showToast("Account Settings", "info")}>Account</button></li>
+            <li><button type="button" onClick={() => showToast("Watch on Web, TV & Mobile", "info")}>Ways to Watch</button></li>
+            <li><button type="button" onClick={() => showToast("Corporate Information", "info")}>Corporate Information</button></li>
+            <li><button type="button" onClick={() => showToast("MoviesHub Pro Exclusives", "info")}>Only on MoviesHub</button></li>
           </ul>
 
           <ul className="footer_column">
-            <li><a href="#media">Media Centre</a></li>
-            <li><a href="#terms">Terms of Use</a></li>
-            <li><a href="#contact">Contact Us</a></li>
-            <li><a href="#audio">Audio Description</a></li>
+            <li><button type="button" onClick={() => showToast("Media Centre", "info")}>Media Centre</button></li>
+            <li><button type="button" onClick={() => showToast("Terms of Use", "info")}>Terms of Use</button></li>
+            <li><button type="button" onClick={() => showToast("Contact Support", "info")}>Contact Us</button></li>
+            <li><button type="button" onClick={() => showToast("Audio Description Supported", "info")}>Audio Description</button></li>
           </ul>
         </div>
 

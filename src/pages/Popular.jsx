@@ -23,6 +23,7 @@ function Popular() {
         <Row
           title="Top 10 Movies This Week"
           fetchUrl={requests.fetchTrendingMovies}
+          explorePath="/movies"
           isTop10={true}
           onOpenModal={setSelectedMedia}
         />
@@ -30,6 +31,7 @@ function Popular() {
         <Row
           title="Top 10 TV Shows This Week"
           fetchUrl={requests.fetchTrendingTV}
+          explorePath="/tv"
           isTop10={true}
           onOpenModal={setSelectedMedia}
         />
@@ -37,6 +39,7 @@ function Popular() {
         <Row
           title="Worth the Wait (Upcoming Blockbusters)"
           fetchUrl={requests.fetchUpcoming}
+          explorePath="/movies"
           isLarge={true}
           onOpenModal={setSelectedMedia}
         />
@@ -44,6 +47,7 @@ function Popular() {
         <Row
           title="Popular On The Air Series"
           fetchUrl={requests.fetchOnTheAirTV}
+          explorePath="/tv"
           isBackdrop={true}
           onOpenModal={setSelectedMedia}
         />
@@ -51,6 +55,7 @@ function Popular() {
         <Row
           title="Global Top Rated"
           fetchUrl={requests.fetchTopRated}
+          explorePath="/movies"
           onOpenModal={setSelectedMedia}
         />
       </div>

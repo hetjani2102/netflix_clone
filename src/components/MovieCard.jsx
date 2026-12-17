@@ -22,7 +22,10 @@ function MovieCard({
   const [inList, setInList] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
-  const mediaType = movie.first_air_date || movie.number_of_seasons ? "tv" : "movie";
+  const mediaType =
+    movie.media_type === "tv" || movie.first_air_date || movie.number_of_seasons
+      ? "tv"
+      : "movie";
 
   useEffect(() => {
     setInList(isInWatchlist(movie.id));
@@ -43,7 +46,13 @@ function MovieCard({
 
   const handlePlay = (e) => {
     e.stopPropagation();
-    navigate(`/watch/${movie.id}/${mediaType}`);
+    if (mediaType === "tv" && movie.currentSeason) {
+      navigate(
+        `/watch/${movie.id}/tv?season=${movie.currentSeason}&episode=${movie.currentEpisode || 1}`
+      );
+    } else {
+      navigate(`/watch/${movie.id}/${mediaType}`);
+    }
   };
 
   const handleOpenDetails = (e) => {
@@ -100,7 +109,13 @@ function MovieCard({
         )}
 
         {/* 4K UHD Tag */}
-        <span className="card_quality_pill">4K UHD</span>
+        <span className="card_quality_pill">HD</span>
+
+        {mediaType === "tv" && movie.currentSeason && (
+          <span className="card_episode_tag">
+            S{movie.currentSeason} • E{movie.currentEpisode || 1}
+          </span>
+        )}
 
         {/* Continue Watching: Explicit Remove Button */}
         {(isContinueWatching || movie.progress !== undefined) && (

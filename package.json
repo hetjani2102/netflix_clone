@@ -4,12 +4,21 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "concurrently -n API,WEB -c green,cyan \"npm run server\" \"npm run dev:client\"",
+    "dev:client": "vite",
+    "server": "node server/index.js",
+    "start": "node server/index.js",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
     "axios": "^1.7.2",
+    "bcryptjs": "^3.0.3",
+    "concurrently": "^10.1.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.42.0",
     "movie-trailer": "^3.0.2",
     "react": "^18.3.1",

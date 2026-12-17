@@ -1,39 +1,42 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   Play,
-  Pause,
-  RotateCcw,
   RotateCw,
-  Volume2,
-  VolumeX,
-  Maximize,
-  Minimize,
-  SkipForward,
-  ListVideo,
-  FastForward,
-  MessageSquare,
-  Gauge,
-  Check,
   Server,
-  ChevronDown,
-  Tv,
+  ChevronLeft,
+  ChevronRight,
+  Lightbulb,
+  Plus,
+  Check,
+  ThumbsUp,
+  Info,
+  Star,
   Film,
-  Sparkles,
-  Link2,
+  Tv,
 } from "lucide-react";
 import YouTube from "react-youtube";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import ToastContainer, { showToast } from "../components/Toast";
 import api from "../services/api";
 import { API_KEY } from "../services/requests";
-import { saveProgress } from "../services/storage";
-import { showToast } from "../components/Toast";
+import { pickOfficialTrailer } from "../utils/trailers";
+import {
+  saveProgress,
+  addToWatchlist,
+  removeFromWatchlist,
+  isInWatchlist,
+  toggleLike,
+  isLiked,
+} from "../services/storage";
 
 const SERVERS = [
   {
     id: "autoembed",
-    name: "Server 1: AutoEmbed (High Speed HD)",
-    tag: "HD • Fast",
+    shortName: "Server 1: AutoEmbed",
+    tag: "HD Fast",
     isEmbed: true,
     getUrl: (id, type, s, e) =>
       type === "tv"
@@ -41,19 +44,9 @@ const SERVERS = [
         : `https://autoembed.co/movie/tmdb/${id}`,
   },
   {
-    id: "vidsrc-pm",
-    name: "Server 2: VidSrc Pro (Mirror HD)",
-    tag: "Fast HD",
-    isEmbed: true,
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://vidsrc.pm/embed/tv/${id}/${s}/${e}`
-        : `https://vidsrc.pm/embed/movie/${id}`,
-  },
-  {
     id: "2embed",
-    name: "Server 3: 2Embed (Multi-Host)",
-    tag: "Alternative",
+    shortName: "Server 2: 2Embed",
+    tag: "Multi-Host",
     isEmbed: true,
     getUrl: (id, type, s, e) =>
       type === "tv"
@@ -62,8 +55,8 @@ const SERVERS = [
   },
   {
     id: "vidsrc-su",
-    name: "Server 4: VidSrc SU (Backup)",
-    tag: "Backup",
+    shortName: "Server 3: VidSrc SU",
+    tag: "Mirror",
     isEmbed: true,
     getUrl: (id, type, s, e) =>
       type === "tv"
@@ -71,266 +64,182 @@ const SERVERS = [
         : `https://vidsrc.su/embed/movie/${id}`,
   },
   {
-    id: "vidsrc-xyz",
-    name: "Server 5: VidSrc XYZ (Mirror)",
-    tag: "Mirror",
+    id: "vidsrc-pm",
+    shortName: "Server 4: VidSrc PM",
+    tag: "Backup",
     isEmbed: true,
     getUrl: (id, type, s, e) =>
       type === "tv"
-        ? `https://vidsrc.xyz/embed/tv?tmdb=${id}&season=${s}&episode=${e}`
-        : `https://vidsrc.xyz/embed/movie?tmdb=${id}`,
+        ? `https://vidsrc.pm/embed/tv/${id}/${s}/${e}`
+        : `https://vidsrc.pm/embed/movie/${id}`,
   },
   {
     id: "official",
-    name: "Server 6: Official Cinema Preview",
-    tag: "Official • 0 Ads",
+    shortName: "Official Trailer",
+    tag: "YouTube HD",
     isEmbed: false,
   },
   {
     id: "custom",
-    name: "Server 7: Custom Direct Video Stream",
-    tag: "MP4 / URL",
+    shortName: "Custom URL",
+    tag: "MP4 / Stream",
     isCustom: true,
   },
 ];
 
-const AUDIO_TRACKS = [
-  { id: "en-5.1", label: "English [Original] 5.1 Atmos" },
-  { id: "hi-5.1", label: "Hindi 5.1 Surround" },
-  { id: "es-5.1", label: "Spanish 5.1" },
-  { id: "fr-5.1", label: "French 5.1" },
-  { id: "ja-5.1", label: "Japanese [Original]" },
-];
-
-const SUBTITLE_TRACKS = [
-  { id: "off", label: "Off" },
-  { id: "en-cc", label: "English [CC]" },
-  { id: "es", label: "Spanish" },
-  { id: "fr", label: "French" },
-  { id: "de", label: "German" },
-];
-
-const SPEED_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5];
-
 function Watch() {
-  const { id, type } = useParams();
+  const { id, type: rawType } = useParams();
+  const type = rawType === "tv" ? "tv" : "movie";
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const seasonParam = Number(searchParams.get("season")) || 1;
   const episodeParam = Number(searchParams.get("episode")) || 1;
 
-  const [selectedServer, setSelectedServer] = useState("autoembed"); // default to ultra-fast active server!
+  const [selectedServer, setSelectedServer] = useState("autoembed");
+  const [reloadNonce, setReloadNonce] = useState(0);
+  const [lightsOff, setLightsOff] = useState(false);
+  const [dismissedNotice, setDismissedNotice] = useState(false);
+
   const [media, setMedia] = useState(null);
+  const [recommendations, setRecommendations] = useState([]);
   const [videoKey, setVideoKey] = useState(null);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(false);
-  const [volume, setVolume] = useState(80);
-  const [playbackSpeed, setPlaybackSpeed] = useState(1);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [showControls, setShowControls] = useState(true);
+  const [trailerLoaded, setTrailerLoaded] = useState(false);
+  const [selectedSeasonView, setSelectedSeasonView] = useState(seasonParam);
   const [episodesList, setEpisodesList] = useState([]);
-  const [showEpisodeDrawer, setShowEpisodeDrawer] = useState(false);
-  const [showServerMenu, setShowServerMenu] = useState(false);
-  const [showAudioModal, setShowAudioModal] = useState(false);
-  const [showSpeedMenu, setShowSpeedMenu] = useState(false);
-  const [selectedAudio, setSelectedAudio] = useState("en-5.1");
-  const [selectedSubtitle, setSelectedSubtitle] = useState("en-cc");
-  const [showSkipIntro, setShowSkipIntro] = useState(false);
-  const [progressPercent, setProgressPercent] = useState(15);
-  const [nextEpisodeCountdown, setNextEpisodeCountdown] = useState(null);
+  const [inList, setInList] = useState(false);
+  const [liked, setLiked] = useState(false);
+
   const [customVideoUrl, setCustomVideoUrl] = useState(
     "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
   );
   const [inputUrl, setInputUrl] = useState("");
 
-  const playerRef = useRef(null);
-  const controlsTimeoutRef = useRef(null);
-  const watchContainerRef = useRef(null);
-
-  // Fetch media & video
   useEffect(() => {
-    async function loadMediaAndVideo() {
+    setSelectedSeasonView(seasonParam);
+  }, [seasonParam]);
+
+  useEffect(() => {
+    setDismissedNotice(false);
+    setInList(isInWatchlist(id));
+    setLiked(isLiked(id));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [id, type]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadMedia() {
+      setTrailerLoaded(false);
+      setVideoKey(null);
       try {
-        const [mediaRes, videosRes, altVideosRes] = await Promise.all([
+        const [mediaRes, videosRes, recRes] = await Promise.all([
           api.get(`/${type}/${id}?api_key=${API_KEY}`),
           api.get(`/${type}/${id}/videos?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
-          api.get(`/${type === "tv" ? "movie" : "tv"}/${id}/videos?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
+          api.get(`/${type}/${id}/recommendations?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
         ]);
 
-        setMedia(mediaRes.data);
+        if (cancelled) return;
+        const data = mediaRes.data;
+        setMedia(data);
+        setRecommendations((recRes.data?.results || []).filter((r) => r.poster_path || r.backdrop_path).slice(0, 10));
 
-        const vids = [
-          ...(videosRes.data?.results || []),
-          ...(altVideosRes?.data?.results || []),
-        ];
-        const trailer =
-          vids.find((v) => (v.type === "Trailer" || v.type === "Teaser") && v.site === "YouTube") ||
-          vids.find((v) => v.site === "YouTube") ||
-          vids[0];
-
+        const trailer = pickOfficialTrailer(videosRes.data?.results || []);
         if (trailer?.key) {
           setVideoKey(trailer.key);
         }
-
-        if (type === "tv") {
-          const sRes = await api.get(`/tv/${id}/season/${seasonParam}?api_key=${API_KEY}`).catch(() => null);
-          if (sRes?.data?.episodes) {
-            setEpisodesList(sRes.data.episodes);
-          }
-        }
+        setTrailerLoaded(true);
 
         saveProgress(
           {
-            ...mediaRes.data,
+            ...data,
             media_type: type,
             currentSeason: seasonParam,
             currentEpisode: episodeParam,
           },
-          Math.floor(Math.random() * 40) + 20
+          Math.floor(Math.random() * 40) + 25
         );
-
-        const introTimer = setTimeout(() => setShowSkipIntro(true), 3500);
-        const hideIntroTimer = setTimeout(() => setShowSkipIntro(false), 24000);
-
-        return () => {
-          clearTimeout(introTimer);
-          clearTimeout(hideIntroTimer);
-        };
       } catch (err) {
-        console.error("Failed to load video", err);
-        showToast("Error loading stream", "error");
+        console.error("Failed to load media", err);
+        setTrailerLoaded(true);
+        showToast("Could not load title metadata", "error");
       }
     }
 
-    loadMediaAndVideo();
-  }, [id, type, seasonParam]);
-
-  // Handle controls auto-hide
-  const resetControlsTimer = () => {
-    setShowControls(true);
-    if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
-    controlsTimeoutRef.current = setTimeout(() => {
-      if (!showAudioModal && !showSpeedMenu && !showEpisodeDrawer && !showServerMenu) {
-        setShowControls(false);
-      }
-    }, 4500);
-  };
-
-  useEffect(() => {
-    const handleMouseMove = () => resetControlsTimer();
-    window.addEventListener("mousemove", handleMouseMove);
+    loadMedia();
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
+      cancelled = true;
     };
-  }, [showAudioModal, showSpeedMenu, showEpisodeDrawer, showServerMenu]);
+  }, [id, type, seasonParam, episodeParam]);
 
-  const handlePlayerReady = (event) => {
-    playerRef.current = event.target;
-    playerRef.current.setVolume(volume);
-    playerRef.current.playVideo();
-  };
+  // Load episodes for selected season tab
+  useEffect(() => {
+    if (type !== "tv") return;
+    let cancelled = false;
 
-  const togglePlay = () => {
-    if (!playerRef.current) return;
-    if (isPlaying) {
-      playerRef.current.pauseVideo();
-      setIsPlaying(false);
-    } else {
-      playerRef.current.playVideo();
-      setIsPlaying(true);
-    }
-  };
-
-  const seekRelative = (seconds) => {
-    if (!playerRef.current) return;
-    const current = playerRef.current.getCurrentTime();
-    playerRef.current.seekTo(current + seconds, true);
-    showToast(`${seconds > 0 ? "+10s" : "-10s"}`, "info");
-  };
-
-  const skipIntro = () => {
-    if (!playerRef.current) return;
-    const current = playerRef.current.getCurrentTime();
-    playerRef.current.seekTo(current + 85, true);
-    setShowSkipIntro(false);
-    showToast("Skipped Intro", "info");
-  };
-
-  const toggleMute = () => {
-    if (!playerRef.current) return;
-    if (isMuted) {
-      playerRef.current.unMute();
-      playerRef.current.setVolume(volume);
-      setIsMuted(false);
-    } else {
-      playerRef.current.mute();
-      setIsMuted(true);
-    }
-  };
-
-  const handleVolumeChange = (e) => {
-    const val = Number(e.target.value);
-    setVolume(val);
-    if (playerRef.current) {
-      playerRef.current.setVolume(val);
-      if (val === 0) {
-        playerRef.current.mute();
-        setIsMuted(true);
-      } else if (isMuted) {
-        playerRef.current.unMute();
-        setIsMuted(false);
+    async function loadSeason() {
+      const sRes = await api
+        .get(`/tv/${id}/season/${selectedSeasonView}?api_key=${API_KEY}`)
+        .catch(() => null);
+      if (!cancelled) {
+        setEpisodesList(sRes?.data?.episodes || []);
       }
     }
+
+    loadSeason();
+    return () => {
+      cancelled = true;
+    };
+  }, [id, type, selectedSeasonView]);
+
+  const activeServerObj = SERVERS.find((s) => s.id === selectedServer) || SERVERS[0];
+  const titleText = media?.title || media?.name || "Now Playing";
+  const releaseDate = media?.first_air_date || media?.release_date;
+  const isUpcoming = Boolean(
+    (releaseDate && new Date(releaseDate) > new Date()) ||
+      media?.status === "In Production" ||
+      media?.status === "Planned"
+  );
+
+  const seasons = (media?.seasons || []).filter((s) => s.season_number > 0);
+  const currentEpData =
+    selectedSeasonView === seasonParam
+      ? episodesList.find((e) => e.episode_number === episodeParam)
+      : null;
+
+  const hasPrevEpisode = episodeParam > 1;
+  const maxEpInSeason = episodesList.length > 0 ? episodesList[episodesList.length - 1].episode_number : 1;
+  const hasNextEpisode = type === "tv" && selectedSeasonView === seasonParam && episodeParam < maxEpInSeason;
+
+  const goToEpisode = (seasonNum, epNum) => {
+    setSearchParams({ season: seasonNum, episode: epNum });
+    showToast(`Playing S${seasonNum}:E${epNum}`, "success");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const changeSpeed = (speed) => {
-    setPlaybackSpeed(speed);
-    setShowSpeedMenu(false);
-    if (playerRef.current?.setPlaybackRate) {
-      playerRef.current.setPlaybackRate(speed);
-    }
-    showToast(`Speed set to ${speed}x`, "info");
-  };
-
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      watchContainerRef.current?.requestFullscreen?.();
-      setIsFullscreen(true);
-    } else {
-      document.exitFullscreen?.();
-      setIsFullscreen(false);
-    }
-  };
-
-  const switchServer = (serverId) => {
+  const handleServerChange = (serverId) => {
     setSelectedServer(serverId);
-    setShowServerMenu(false);
-    const s = SERVERS.find((x) => x.id === serverId);
-    showToast(`Switched to ${s.name}`, "success");
+    const srv = SERVERS.find((s) => s.id === serverId);
+    if (srv) showToast(`Switched to ${srv.shortName}`, "info");
   };
 
-  const triggerNextEpisodePrompt = () => {
-    const nextEpNum = episodeParam + 1;
-    const nextEp = episodesList.find((e) => e.episode_number === nextEpNum);
-    if (nextEp) {
-      setNextEpisodeCountdown(nextEp);
+  const handleWatchlistToggle = () => {
+    if (!media) return;
+    if (inList) {
+      removeFromWatchlist(media.id);
+      setInList(false);
+      showToast("Removed from My List", "info");
     } else {
-      showToast("You've reached the last episode of this season!", "info");
+      addToWatchlist({ ...media, media_type: type });
+      setInList(true);
+      showToast("Added to My List", "success");
     }
   };
 
-  const playNextEpisodeImmediately = (epNum) => {
-    setNextEpisodeCountdown(null);
-    setSearchParams({ season: seasonParam, episode: epNum });
-    showToast(`Playing Episode ${epNum}`, "success");
-  };
-
-  const selectEpisode = (epNum) => {
-    setSearchParams({ season: seasonParam, episode: epNum });
-    setShowEpisodeDrawer(false);
-    showToast(`Playing Episode ${epNum}`, "success");
+  const handleLikeToggle = () => {
+    const nowLiked = toggleLike(id);
+    setLiked(nowLiked);
+    showToast(nowLiked ? "Added to Liked titles" : "Removed like", "success");
   };
 
   const handleApplyCustomUrl = (e) => {
@@ -341,418 +250,377 @@ function Watch() {
     }
   };
 
-  const titleText = media?.title || media?.name || "Streaming Media";
-  const currentEpData = episodesList.find((e) => e.episode_number === episodeParam);
-  const activeServerObj = SERVERS.find((s) => s.id === selectedServer) || SERVERS[0];
-
-  const releaseDate = media?.first_air_date || media?.release_date;
-  const isUpcoming = Boolean(
-    (releaseDate && new Date(releaseDate) > new Date()) ||
-    media?.status === "In Production" ||
-    media?.status === "Planned"
-  );
-
   return (
-    <div className="ott_watch_container" ref={watchContainerRef}>
-      {/* Video Stream Rendering based on active Server */}
-      <div className="ott_video_wrapper">
-        {/* Case 1: Third-party Embed Full Movie Server (AutoEmbed / VidSrc Pro / 2Embed) */}
-        {activeServerObj.isEmbed && (
-          <iframe
-            key={`${selectedServer}-${id}-${seasonParam}-${episodeParam}`}
-            src={activeServerObj.getUrl(id, type, seasonParam, episodeParam)}
-            title="Movie Stream Player"
-            className="ott_embed_iframe"
-            allowFullScreen
-            referrerPolicy="no-referrer"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          />
-        )}
+    <div className={`watch_theater_page ${lightsOff ? "lights_off" : ""}`}>
+      {!lightsOff && <Navbar />}
+      <ToastContainer />
 
-        {/* Upcoming Unreleased Title Overlay Notice */}
-        {isUpcoming && (
-          <div className="upcoming_stream_overlay">
-            <div className="upcoming_stream_card">
-              <div className="upcoming_badge_row">
-                <span className="upcoming_badge">UPCOMING TITLE</span>
-                <span className="upcoming_date_pill">
-                  Airs {releaseDate || "Later in 2026"}
-                </span>
-              </div>
-              <h2>{titleText} Has Not Aired Yet</h2>
-              <p>
-                This title is scheduled for future release on networks. Full streaming
-                episodes become available once broadcast begins. In the meantime, you can watch
-                the official teaser trailer or stream released hits!
-              </p>
-              <div className="upcoming_action_buttons">
-                <button
-                  className="upcoming_trailer_btn"
-                  onClick={() => setSelectedServer("official")}
-                >
-                  <Play size={16} fill="currentColor" /> Watch Official Trailer / Preview
-                </button>
-                <button
-                  className="upcoming_browse_btn"
-                  onClick={() => navigate("/popular")}
-                >
-                  Browse Released Series & Movies
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Case 2: Custom MP4 Video Stream */}
-        {activeServerObj.isCustom && (
-          <div className="custom_video_player_box">
-            <video
-              src={customVideoUrl}
-              controls
-              autoPlay
-              className="custom_html5_video"
-            />
-            <form className="custom_url_bar" onSubmit={handleApplyCustomUrl}>
-              <input
-                type="url"
-                placeholder="Paste direct .mp4 or stream video URL here..."
-                value={inputUrl}
-                onChange={(e) => setInputUrl(e.target.value)}
-              />
-              <button type="submit">Load Stream</button>
-            </form>
-          </div>
-        )}
-
-        {/* Case 3: Official TMDB HD Preview Stream */}
-        {selectedServer === "official" && (
-          <>
-            {videoKey ? (
-              <YouTube
-                videoId={videoKey}
-                onReady={handlePlayerReady}
-                onPlay={() => setIsPlaying(true)}
-                onPause={() => setIsPlaying(false)}
-                opts={{
-                  width: "100%",
-                  height: "100%",
-                  playerVars: {
-                    autoplay: 1,
-                    controls: 0,
-                    modestbranding: 1,
-                    rel: 0,
-                    showinfo: 0,
-                    disablekb: 1,
-                  },
-                }}
-                className="youtube_player_frame"
-              />
-            ) : (
-              <div className="video_loading_box">
-                <div className="ott_spinner" />
-                <p>Loading cinema stream...</p>
-              </div>
-            )}
-          </>
-        )}
-      </div>
-
-      {/* Skip Intro Button (for Official Server) */}
-      {selectedServer === "official" && showSkipIntro && (
-        <button className="ott_skip_intro_btn" onClick={skipIntro}>
-          <FastForward size={18} /> Skip Intro
-        </button>
-      )}
-
-      {/* Next Episode Countdown Overlay Card */}
-      {nextEpisodeCountdown && (
-        <div className="next_episode_countdown_card">
-          <div className="countdown_badge">UP NEXT</div>
-          <div className="countdown_body">
-            <img
-              src={
-                nextEpisodeCountdown.still_path
-                  ? `https://image.tmdb.org/t/p/w300${nextEpisodeCountdown.still_path}`
-                  : `https://image.tmdb.org/t/p/w300${media?.backdrop_path}`
-              }
-              alt={nextEpisodeCountdown.name}
-              className="next_ep_thumb"
-            />
-            <div>
-              <p className="next_ep_tag">Episode {nextEpisodeCountdown.episode_number}</p>
-              <h4>{nextEpisodeCountdown.name}</h4>
-            </div>
-          </div>
-          <div className="countdown_actions">
-            <button
-              className="btn_play_next"
-              onClick={() => playNextEpisodeImmediately(nextEpisodeCountdown.episode_number)}
-            >
-              <Play size={16} fill="black" /> Play Now
-            </button>
-            <button
-              className="btn_cancel_countdown"
-              onClick={() => setNextEpisodeCountdown(null)}
-            >
-              Dismiss
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Overlays / HUD Controls (Always visible top bar for switching servers & navigating) */}
-      <div className={`ott_player_hud ${showControls ? "visible" : "hidden"}`}>
-        {/* Top Bar with Server Switcher */}
-        <div className="hud_top_bar">
-          <button className="hud_back_btn" onClick={() => navigate(-1)} aria-label="Back">
-            <ArrowLeft size={28} />
+      {/* Top Theater Bar (Sits cleanly above the player, never blocking video controls) */}
+      <div className="watch_topbar" style={{ marginTop: lightsOff ? 0 : "72px" }}>
+        <div className="watch_topbar_left">
+          <button
+            type="button"
+            className="watch_back_btn"
+            onClick={() => navigate(-1)}
+          >
+            <ArrowLeft size={16} /> Back
           </button>
-          <div className="hud_title_box">
-            <h2>{titleText}</h2>
-            {type === "tv" && (
-              <span className="hud_episode_tag">
-                S{seasonParam}:E{episodeParam} {currentEpData?.name ? `• ${currentEpData.name}` : ""}
+
+          <div className="watch_title_meta">
+            <h1>{titleText}</h1>
+            {type === "tv" ? (
+              <span className="watch_ep_badge">
+                Season {seasonParam} • Episode {episodeParam}
+                {currentEpData?.name ? ` — ${currentEpData.name}` : ""}
+              </span>
+            ) : (
+              <span className="watch_ep_badge">
+                {(media?.release_date || "").slice(0, 4) || "Cinema Feature"}
+                {media?.runtime ? ` • ${media.runtime} min` : ""}
               </span>
             )}
           </div>
-
-          {/* Server Switcher Dropdown in Top Bar */}
-          <div className="player_server_switcher_box">
-            <button
-              className="server_trigger_btn"
-              onClick={() => setShowServerMenu(!showServerMenu)}
-            >
-              <Server size={17} />
-              <span>{activeServerObj.name.split(":")[0]}</span>
-              <span className="server_active_pill">{activeServerObj.tag}</span>
-              <ChevronDown size={15} />
-            </button>
-
-            {showServerMenu && (
-              <div className="server_dropdown_menu">
-                <div className="server_menu_header">
-                  <h4>Select Streaming Server</h4>
-                  <p>If a stream is slow or buffering, switch servers below.</p>
-                </div>
-                {SERVERS.map((srv) => (
-                  <div
-                    key={srv.id}
-                    className={`server_menu_item ${selectedServer === srv.id ? "active" : ""}`}
-                    onClick={() => switchServer(srv.id)}
-                  >
-                    <div className="server_item_info">
-                      <p className="srv_name">{srv.name}</p>
-                      <span className="srv_tag">{srv.tag}</span>
-                    </div>
-                    {selectedServer === srv.id && <Check size={16} className="srv_check" />}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
 
-        {/* Bottom Bar Controls (Only shown for Official server, since embed servers provide their own HUD) */}
-        {selectedServer === "official" && (
-          <div className="hud_bottom_bar">
-            {/* Scrubber Progress Bar */}
-            <div className="hud_scrubber_track">
-              <div className="hud_scrubber_progress" style={{ width: `${progressPercent}%` }}>
-                <div className="hud_scrubber_thumb" />
-              </div>
-            </div>
+        <div className="watch_topbar_actions">
+          <button
+            type="button"
+            className={`watch_action_chip ${lightsOff ? "active" : ""}`}
+            onClick={() => setLightsOff(!lightsOff)}
+          >
+            <Lightbulb size={15} /> {lightsOff ? "Lights On" : "Lights Off"}
+          </button>
 
-            <div className="hud_controls_row">
-              <div className="controls_left">
-                <button className="hud_ctrl_btn" onClick={togglePlay} title={isPlaying ? "Pause" : "Play"}>
-                  {isPlaying ? <Pause size={26} /> : <Play size={26} fill="currentColor" />}
-                </button>
+          <button
+            type="button"
+            className="watch_action_chip"
+            onClick={() => navigate(`/movie/${id}/${type}`)}
+          >
+            <Info size={15} /> Details
+          </button>
+        </div>
+      </div>
 
-                <button className="hud_ctrl_btn" onClick={() => seekRelative(-10)} title="Rewind 10s">
-                  <RotateCcw size={22} />
-                  <span className="ctrl_badge">10</span>
-                </button>
-
-                <button className="hud_ctrl_btn" onClick={() => seekRelative(10)} title="Forward 10s">
-                  <RotateCw size={22} />
-                  <span className="ctrl_badge">10</span>
-                </button>
-
-                {type === "tv" && (
-                  <button
-                    className="hud_ctrl_btn"
-                    onClick={triggerNextEpisodePrompt}
-                    title="Next Episode"
-                  >
-                    <SkipForward size={22} />
-                  </button>
-                )}
-
-                {/* Volume Slider */}
-                <div className="volume_control_box">
-                  <button className="hud_ctrl_btn" onClick={toggleMute}>
-                    {isMuted || volume === 0 ? <VolumeX size={22} /> : <Volume2 size={22} />}
-                  </button>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={isMuted ? 0 : volume}
-                    onChange={handleVolumeChange}
-                    className="volume_slider"
-                  />
-                </div>
-              </div>
-
-              <div className="controls_right">
-                {/* Episodes Drawer button */}
-                {type === "tv" && episodesList.length > 0 && (
-                  <button
-                    className="hud_ctrl_btn with_text"
-                    onClick={() => setShowEpisodeDrawer(!showEpisodeDrawer)}
-                    title="Episodes Guide"
-                  >
-                    <ListVideo size={18} />
-                    <span>Episodes</span>
-                  </button>
-                )}
-
-                {/* Audio & Subtitles Menu */}
-                <div className="player_dropdown_anchor">
-                  <button
-                    className="hud_ctrl_btn with_text"
-                    onClick={() => setShowAudioModal(!showAudioModal)}
-                    title="Audio & Subtitles"
-                  >
-                    <MessageSquare size={18} />
-                    <span>Audio & Subtitles</span>
-                  </button>
-
-                  {showAudioModal && (
-                    <div className="player_audio_modal">
-                      <div className="audio_modal_column">
-                        <h4>Audio</h4>
-                        {AUDIO_TRACKS.map((track) => (
-                          <div
-                            key={track.id}
-                            className={`audio_modal_item ${selectedAudio === track.id ? "selected" : ""}`}
-                            onClick={() => {
-                              setSelectedAudio(track.id);
-                              showToast(`Audio set to ${track.label}`, "info");
-                            }}
-                          >
-                            {selectedAudio === track.id && <Check size={14} />}
-                            <span>{track.label}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="audio_modal_column">
-                        <h4>Subtitles</h4>
-                        {SUBTITLE_TRACKS.map((track) => (
-                          <div
-                            key={track.id}
-                            className={`audio_modal_item ${selectedSubtitle === track.id ? "selected" : ""}`}
-                            onClick={() => {
-                              setSelectedSubtitle(track.id);
-                              showToast(`Subtitles set to ${track.label}`, "info");
-                            }}
-                          >
-                            {selectedSubtitle === track.id && <Check size={14} />}
-                            <span>{track.label}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Speed Selector */}
-                <div className="player_dropdown_anchor">
-                  <button
-                    className="hud_ctrl_btn with_text"
-                    onClick={() => setShowSpeedMenu(!showSpeedMenu)}
-                    title="Playback Speed"
-                  >
-                    <Gauge size={18} />
-                    <span>{playbackSpeed}x</span>
-                  </button>
-
-                  {showSpeedMenu && (
-                    <div className="player_speed_menu">
-                      {SPEED_OPTIONS.map((speed) => (
-                        <div
-                          key={speed}
-                          className={`speed_item ${playbackSpeed === speed ? "selected" : ""}`}
-                          onClick={() => changeSpeed(speed)}
-                        >
-                          {playbackSpeed === speed && <Check size={14} />}
-                          <span>{speed === 1 ? "1x (Normal)" : `${speed}x`}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <span className="hud_hd_badge">4K ULTRA HD</span>
-
-                <button className="hud_ctrl_btn" onClick={toggleFullscreen} title="Fullscreen">
-                  {isFullscreen ? <Minimize size={22} /> : <Maximize size={22} />}
-                </button>
-              </div>
+      {/* Main Video Stage */}
+      <div className="watch_stage_shell">
+        {isUpcoming && !dismissedNotice && selectedServer !== "official" && (
+          <div className="watch_upcoming_notice">
+            <span>
+              <strong>Pre-release notice:</strong> {titleText} is scheduled for{" "}
+              {releaseDate || "upcoming release"}. If full stream servers are not yet indexed,
+              you can switch servers below or play the official trailer.
+            </span>
+            <div className="watch_upcoming_actions">
+              <button
+                type="button"
+                className="watch_notice_btn"
+                onClick={() => setSelectedServer("official")}
+              >
+                <Play size={13} fill="currentColor" /> Play Official Trailer
+              </button>
+              <button
+                type="button"
+                className="watch_notice_dismiss"
+                onClick={() => setDismissedNotice(true)}
+              >
+                Dismiss
+              </button>
             </div>
           </div>
         )}
 
-        {/* Top right quick helper for external servers */}
-        {activeServerObj.isEmbed && (
-          <div className="embed_quick_bar">
-            {type === "tv" && (
+        <div className="watch_player_frame">
+          {activeServerObj.isEmbed && (
+            <iframe
+              key={`${selectedServer}-${id}-${type}-${seasonParam}-${episodeParam}-${reloadNonce}`}
+              src={activeServerObj.getUrl(id, type, seasonParam, episodeParam)}
+              title={titleText}
+              className="watch_iframe_player"
+              allowFullScreen
+              referrerPolicy="no-referrer"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            />
+          )}
+
+          {selectedServer === "official" && (
+            <div className="watch_youtube_box">
+              {videoKey ? (
+                <YouTube
+                  videoId={videoKey}
+                  opts={{
+                    width: "100%",
+                    height: "100%",
+                    playerVars: {
+                      autoplay: 1,
+                      controls: 1,
+                      modestbranding: 1,
+                      rel: 0,
+                      origin: window.location.origin,
+                    },
+                  }}
+                  className="watch_youtube_box"
+                />
+              ) : (
+                <div className="video_loading_box">
+                  {trailerLoaded ? (
+                    <>
+                      <p>No official trailer found for this title.</p>
+                      <button
+                        type="button"
+                        className="watch_notice_btn"
+                        onClick={() => setSelectedServer("autoembed")}
+                      >
+                        Try Stream Server 1
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <div className="ott_spinner" />
+                      <p>Loading official trailer...</p>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeServerObj.isCustom && (
+            <div className="custom_video_player_box" style={{ width: "100%", height: "100%" }}>
+              <video
+                src={customVideoUrl}
+                controls
+                autoPlay
+                className="custom_html5_video"
+                style={{ height: "calc(100% - 60px)" }}
+              />
+              <form className="custom_url_bar" onSubmit={handleApplyCustomUrl}>
+                <input
+                  type="url"
+                  placeholder="Paste direct .mp4 or stream video URL..."
+                  value={inputUrl}
+                  onChange={(e) => setInputUrl(e.target.value)}
+                />
+                <button type="submit">Load Stream</button>
+              </form>
+            </div>
+          )}
+        </div>
+
+        {/* Server Switcher & Episode Controls Bar */}
+        <div className="watch_server_bar">
+          <div className="watch_server_group">
+            <span className="watch_server_label">
+              <Server size={14} /> Streaming Servers:
+            </span>
+            {SERVERS.map((srv) => (
               <button
-                className="hud_ctrl_btn with_text"
-                onClick={() => setShowEpisodeDrawer(!showEpisodeDrawer)}
+                key={srv.id}
+                type="button"
+                className={`watch_server_pill ${selectedServer === srv.id ? "active" : ""}`}
+                onClick={() => handleServerChange(srv.id)}
               >
-                <ListVideo size={18} />
-                <span>Season {seasonParam} Episodes</span>
+                {srv.shortName}
+              </button>
+            ))}
+            {activeServerObj.isEmbed && (
+              <button
+                type="button"
+                className="watch_server_pill"
+                onClick={() => setReloadNonce((n) => n + 1)}
+                title="Reload current server"
+              >
+                <RotateCw size={12} style={{ marginRight: 4, verticalAlign: "-1px" }} />
+                Reload
               </button>
             )}
           </div>
+
+          {type === "tv" && (
+            <div className="watch_ep_nav_group">
+              <button
+                type="button"
+                className="watch_ep_nav_btn"
+                disabled={!hasPrevEpisode}
+                onClick={() => goToEpisode(seasonParam, episodeParam - 1)}
+              >
+                <ChevronLeft size={15} /> Prev Ep
+              </button>
+              <button
+                type="button"
+                className="watch_ep_nav_btn"
+                disabled={!hasNextEpisode}
+                onClick={() => goToEpisode(seasonParam, episodeParam + 1)}
+              >
+                Next Ep <ChevronRight size={15} />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Below Player: TV Episodes Picker + Title Overview + Recommendations */}
+      <div className="watch_below_stage">
+        {type === "tv" && (
+          <section className="watch_episodes_panel">
+            <div className="watch_panel_header">
+              <h2>Episodes</h2>
+              {seasons.length > 0 && (
+                <div className="watch_seasons_tabs">
+                  {seasons.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className={`watch_season_tab ${selectedSeasonView === s.season_number ? "active" : ""}`}
+                      onClick={() => setSelectedSeasonView(s.season_number)}
+                    >
+                      Season {s.season_number}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {episodesList.length > 0 ? (
+              <div className="watch_episodes_grid">
+                {episodesList.map((ep) => {
+                  const isCurrent =
+                    selectedSeasonView === seasonParam && ep.episode_number === episodeParam;
+                  return (
+                    <div
+                      key={ep.id}
+                      className={`watch_ep_card ${isCurrent ? "current" : ""}`}
+                      onClick={() => goToEpisode(selectedSeasonView, ep.episode_number)}
+                    >
+                      <div className="watch_ep_thumb_wrap">
+                        <img
+                          src={
+                            ep.still_path
+                              ? `https://image.tmdb.org/t/p/w300${ep.still_path}`
+                              : media?.backdrop_path
+                              ? `https://image.tmdb.org/t/p/w300${media.backdrop_path}`
+                              : "https://via.placeholder.com/300x169?text=Episode"
+                          }
+                          alt={ep.name}
+                          loading="lazy"
+                        />
+                        <span className="watch_ep_num_pill">
+                          E{ep.episode_number} {isCurrent ? "• Playing" : ""}
+                        </span>
+                      </div>
+                      <div className="watch_ep_card_body">
+                        <h4>{ep.name}</h4>
+                        <p>{ep.overview || "Stream this episode in HD."}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p style={{ color: "var(--text-secondary)", fontSize: "14px" }}>
+                Loading episodes for Season {selectedSeasonView}...
+              </p>
+            )}
+          </section>
+        )}
+
+        {/* Title Overview Card */}
+        {media && (
+          <section className="watch_info_card">
+            {media.poster_path && (
+              <img
+                src={`https://image.tmdb.org/t/p/w300${media.poster_path}`}
+                alt={titleText}
+                className="watch_info_poster"
+              />
+            )}
+            <div className="watch_info_text">
+              <h2>{titleText}</h2>
+              <div className="watch_info_meta">
+                <span className="match_score">
+                  <Star size={14} fill="currentColor" /> {(media.vote_average || 7.8).toFixed(1)}
+                </span>
+                <span>•</span>
+                <span>
+                  {type === "tv" ? <Tv size={14} style={{ verticalAlign: "-2px" }} /> : <Film size={14} style={{ verticalAlign: "-2px" }} />}{" "}
+                  {type === "tv" ? "TV Series" : "Movie"}
+                </span>
+                <span>•</span>
+                <span>{(media.release_date || media.first_air_date || "").slice(0, 4)}</span>
+                {media.genres?.slice(0, 4).map((g) => (
+                  <span key={g.id} className="genre_pill">
+                    {g.name}
+                  </span>
+                ))}
+              </div>
+              <p className="watch_info_overview">
+                {media.overview || "No synopsis available for this title."}
+              </p>
+              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className={`watch_action_chip ${inList ? "active" : ""}`}
+                  onClick={handleWatchlistToggle}
+                >
+                  {inList ? <Check size={15} /> : <Plus size={15} />}
+                  {inList ? "In My List" : "Add to My List"}
+                </button>
+                <button
+                  type="button"
+                  className={`watch_action_chip ${liked ? "active" : ""}`}
+                  onClick={handleLikeToggle}
+                >
+                  <ThumbsUp size={15} /> {liked ? "Liked" : "Like"}
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* More Like This Recommendations */}
+        {recommendations.length > 0 && (
+          <section className="watch_episodes_panel">
+            <div className="watch_panel_header">
+              <h2>More Like This</h2>
+            </div>
+            <div className="category_media_grid">
+              {recommendations.map((item) => {
+                const recType = item.media_type === "tv" || item.first_air_date ? "tv" : "movie";
+                return (
+                  <div
+                    key={item.id}
+                    className="cinema_card"
+                    onClick={() => navigate(`/watch/${item.id}/${recType}`)}
+                  >
+                    <div className="card_visual_box">
+                      <img
+                        src={`https://image.tmdb.org/t/p/w400${item.poster_path || item.backdrop_path}`}
+                        alt={item.title || item.name}
+                        className="card_visual_img"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="card_info_box">
+                      <h4 className="card_movie_title">{item.title || item.name}</h4>
+                      <div className="card_meta_row">
+                        <span className="card_rating_pill">
+                          <Star size={11} className="star_icon" fill="currentColor" />{" "}
+                          {(item.vote_average || 7.5).toFixed(1)}
+                        </span>
+                        <span className="card_meta_divider">•</span>
+                        <span className="card_meta_genre">
+                          {recType === "tv" ? "TV Series" : "Movie"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         )}
       </div>
 
-      {/* Episode Switcher Drawer */}
-      {showEpisodeDrawer && type === "tv" && (
-        <div className="player_episodes_drawer">
-          <div className="drawer_header">
-            <h3>Season {seasonParam} Episodes</h3>
-            <button className="drawer_close" onClick={() => setShowEpisodeDrawer(false)}>✕</button>
-          </div>
-          <div className="drawer_episodes_list">
-            {episodesList.map((ep) => (
-              <div
-                key={ep.id}
-                className={`drawer_ep_item ${ep.episode_number === episodeParam ? "current" : ""}`}
-                onClick={() => selectEpisode(ep.episode_number)}
-              >
-                <span className="ep_index">{ep.episode_number}</span>
-                <img
-                  src={
-                    ep.still_path
-                      ? `https://image.tmdb.org/t/p/w200${ep.still_path}`
-                      : `https://image.tmdb.org/t/p/w200${media?.backdrop_path}`
-                  }
-                  alt={ep.name}
-                  className="drawer_ep_img"
-                />
-                <div className="drawer_ep_text">
-                  <p className="drawer_ep_name">{ep.name}</p>
-                  <p className="drawer_ep_runtime">{ep.runtime ? `${ep.runtime}m` : "45m"}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {!lightsOff && <Footer />}
     </div>
   );
 }
