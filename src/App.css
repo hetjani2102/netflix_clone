@@ -2791,6 +2791,9 @@ button {
 
 .details_hero_overlay {
   width: 100%;
+  min-height: inherit;
+  display: flex;
+  align-items: flex-end;
   background: linear-gradient(
       to right,
       rgba(8, 10, 15, 0.96) 0%,
