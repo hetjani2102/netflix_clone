@@ -1,14 +1,11 @@
-import React, { useState } from "react";
+import React from "react";
 import Navbar from "../components/Navbar";
 import Row from "../components/Row";
-import MediaModal from "../components/MediaModal";
 import Footer from "../components/Footer";
 import ToastContainer from "../components/Toast";
 import requests from "../services/requests";
 
 function Popular() {
-  const [selectedMedia, setSelectedMedia] = useState(null);
-
   return (
     <div className="ott_popular_page">
       <Navbar />
@@ -25,7 +22,6 @@ function Popular() {
           fetchUrl={requests.fetchTrendingMovies}
           explorePath="/movies"
           isTop10={true}
-          onOpenModal={setSelectedMedia}
         />
 
         <Row
@@ -33,7 +29,6 @@ function Popular() {
           fetchUrl={requests.fetchTrendingTV}
           explorePath="/tv"
           isTop10={true}
-          onOpenModal={setSelectedMedia}
         />
 
         <Row
@@ -41,7 +36,6 @@ function Popular() {
           fetchUrl={requests.fetchUpcoming}
           explorePath="/movies"
           isLarge={true}
-          onOpenModal={setSelectedMedia}
         />
 
         <Row
@@ -49,24 +43,14 @@ function Popular() {
           fetchUrl={requests.fetchOnTheAirTV}
           explorePath="/tv"
           isBackdrop={true}
-          onOpenModal={setSelectedMedia}
         />
 
         <Row
           title="Global Top Rated"
           fetchUrl={requests.fetchTopRated}
           explorePath="/movies"
-          onOpenModal={setSelectedMedia}
         />
       </div>
-
-      {selectedMedia && (
-        <MediaModal
-          media={selectedMedia}
-          onClose={() => setSelectedMedia(null)}
-          onSelectMedia={(item) => setSelectedMedia(item)}
-        />
-      )}
 
       <Footer />
     </div>

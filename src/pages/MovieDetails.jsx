@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Play, Plus, Check, ThumbsUp, Star, Clock, Calendar, ArrowLeft } from "lucide-react";
 import YouTube from "react-youtube";
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import ToastContainer, { showToast } from "../components/Toast";
 import api from "../services/api";
 import { API_KEY } from "../services/requests";
@@ -25,6 +26,7 @@ function MovieDetails() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
     async function fetchAll() {
       setLoading(true);
       try {
@@ -121,9 +123,10 @@ function MovieDetails() {
       <div
         className="details_hero_banner"
         style={{
-          backgroundImage: movie.backdrop_path
-            ? `url(https://image.tmdb.org/t/p/original${movie.backdrop_path})`
-            : "",
+          backgroundImage:
+            movie.backdrop_path || movie.poster_path
+              ? `url(https://image.tmdb.org/t/p/original${movie.backdrop_path || movie.poster_path})`
+              : "",
         }}
       >
         <div className="details_hero_overlay">
@@ -162,7 +165,7 @@ function MovieDetails() {
             </div>
 
             <div className="details_actions_row">
-              <button className="banner_btn_play" onClick={() => playMedia(1, 1)}>
+              <button className="banner_btn_play_primary" onClick={() => playMedia(1, 1)}>
                 <Play size={22} fill="currentColor" /> Play Now
               </button>
 
@@ -325,6 +328,7 @@ function MovieDetails() {
           </div>
         )}
       </div>
+      <Footer />
     </div>
   );
 }

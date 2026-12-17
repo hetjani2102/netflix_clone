@@ -1,6 +1,8 @@
 /**
- * Determines real stream quality (HD vs CAM Print vs Pre-Release) from TMDB metadata
+ * Determines stream quality (HD vs CAM Print vs Pre-Release) from TMDB metadata
  * and release_dates (Type 4 = Digital, Type 5 = Physical, Type 6 = TV, Type 2/3 = Theatrical).
+ * List cards without release_dates default to HD for released titles so streaming/HD movies
+ * are never mislabeled as CAM.
  */
 export function getMediaQuality(item, explicitType) {
   const type =
@@ -61,30 +63,38 @@ export function getMediaQuality(item, explicitType) {
       };
     }
 
-    const hasTheatrical = releaseEntries.some(
-      (r) => (r.type === 1 || r.type === 2 || r.type === 3) && r.date <= now
-    );
-    if (hasTheatrical) {
-      const earliestPast = releaseEntries
-        .filter((r) => r.date <= now)
-        .map((r) => r.date.getTime())
-        .sort((a, b) => a - b)[0];
-      const daysSinceRelease = earliestPast
-        ? (now.getTime() - earliestPast) / (1000 * 60 * 60 * 24)
-        : 0;
+    const theatricalPast = releaseEntries
+      .filter((r) => (r.type === 2 || r.type === 3) && r.date <= now)
+      .map((r) => r.date.getTime())
+      .sort((a, b) => a - b);
 
-      if (daysSinceRelease <= 65) {
+    if (theatricalPast.length > 0) {
+      const daysSinceTheatrical = (now.getTime() - theatricalPast[0]) / (1000 * 60 * 60 * 24);
+      // Only flag CAM Print for brand-new theatrical-only releases within the first 14 days
+      if (daysSinceTheatrical <= 14) {
         return {
           badgeText: "CAM",
           label: "CAM Print",
           description:
-            "Currently in theaters only — streaming in CAM Print quality until Digital HD release.",
+            "Brand-new theater release — may be CAM Print until Digital HD release.",
           isCam: true,
           isHD: false,
           isUpcoming: false,
         };
       }
 
+      return {
+        badgeText: "HD",
+        label: "HD 1080p",
+        description: "Available in HD streaming quality.",
+        isCam: false,
+        isHD: true,
+        isUpcoming: false,
+      };
+    }
+
+    const anyPast = releaseEntries.some((r) => r.date <= now);
+    if (anyPast) {
       return {
         badgeText: "HD",
         label: "HD 1080p",
@@ -105,21 +115,9 @@ export function getMediaQuality(item, explicitType) {
     };
   }
 
-  // Lightweight fallback for list cards using item.release_date
+  // List cards without release_dates: only mark SOON if future, otherwise HD
   const relStr = item?.release_date;
-  if (!relStr) {
-    return {
-      badgeText: "HD",
-      label: "HD 1080p",
-      description: "Available in HD streaming quality.",
-      isCam: false,
-      isHD: true,
-      isUpcoming: false,
-    };
-  }
-
-  const relDate = new Date(relStr);
-  if (relDate > now) {
+  if (relStr && new Date(relStr) > now) {
     return {
       badgeText: "SOON",
       label: "Pre-Release",
@@ -127,19 +125,6 @@ export function getMediaQuality(item, explicitType) {
       isCam: false,
       isHD: false,
       isUpcoming: true,
-    };
-  }
-
-  const daysOld = (now.getTime() - relDate.getTime()) / (1000 * 60 * 60 * 24);
-  if (daysOld <= 45) {
-    return {
-      badgeText: "CAM",
-      label: "CAM Print",
-      description:
-        "Recent theater release — may be CAM Print until Digital HD release.",
-      isCam: true,
-      isHD: false,
-      isUpcoming: false,
     };
   }
 

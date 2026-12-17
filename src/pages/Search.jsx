@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import { Search as SearchIcon, X, Sparkles } from "lucide-react";
 import Navbar from "../components/Navbar";
 import MovieCard from "../components/MovieCard";
-import MediaModal from "../components/MediaModal";
 import ToastContainer from "../components/Toast";
 import api from "../services/api";
 import { API_KEY } from "../services/requests";
@@ -27,7 +26,6 @@ function Search() {
   const [results, setResults] = useState([]);
   const [filterType, setFilterType] = useState("all"); // all, movie, tv
   const [loading, setLoading] = useState(false);
-  const [selectedMedia, setSelectedMedia] = useState(null);
 
   useEffect(() => {
     const q = searchParams.get("q");
@@ -177,20 +175,11 @@ function Search() {
               <MovieCard
                 key={movie.id}
                 movie={movie}
-                onOpenModal={setSelectedMedia}
               />
             ))}
           </div>
         )}
       </div>
-
-      {selectedMedia && (
-        <MediaModal
-          media={selectedMedia}
-          onClose={() => setSelectedMedia(null)}
-          onSelectMedia={(item) => setSelectedMedia(item)}
-        />
-      )}
     </div>
   );
 }

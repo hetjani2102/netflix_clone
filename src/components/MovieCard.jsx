@@ -58,11 +58,7 @@ function MovieCard({
 
   const handleOpenDetails = (e) => {
     e.stopPropagation();
-    if (onOpenModal) {
-      onOpenModal(movie);
-    } else {
-      navigate(`/movie/${movie.id}/${mediaType}`);
-    }
+    navigate(`/movie/${movie.id}/${mediaType}`);
   };
 
   const handleRemoveFromContinue = (e) => {

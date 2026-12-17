@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { Bookmark, Film, Tv, Sparkles, Trash2, ArrowUpDown } from "lucide-react";
 import Navbar from "../components/Navbar";
 import MovieCard from "../components/MovieCard";
-import MediaModal from "../components/MediaModal";
 import Footer from "../components/Footer";
 import ToastContainer, { showToast } from "../components/Toast";
 import { getWatchlist, removeFromWatchlist } from "../services/storage";
@@ -12,7 +11,6 @@ function Watchlist() {
   const [movies, setMovies] = useState([]);
   const [filter, setFilter] = useState("all"); // all, movie, tv
   const [sortBy, setSortBy] = useState("recent"); // recent, rating, title
-  const [selectedMedia, setSelectedMedia] = useState(null);
 
   const loadList = () => {
     setMovies(getWatchlist());
@@ -120,21 +118,10 @@ function Watchlist() {
         <div className="watchlist_media_grid">
           {sorted.map((movie) => (
             <div key={movie.id} className="watchlist_card_item">
-              <MovieCard
-                movie={movie}
-                onOpenModal={setSelectedMedia}
-              />
+              <MovieCard movie={movie} />
             </div>
           ))}
         </div>
-      )}
-
-      {selectedMedia && (
-        <MediaModal
-          media={selectedMedia}
-          onClose={() => setSelectedMedia(null)}
-          onSelectMedia={(item) => setSelectedMedia(item)}
-        />
       )}
 
       <Footer />

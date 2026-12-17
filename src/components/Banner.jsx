@@ -301,7 +301,7 @@ function Banner({ onOpenModal, isPaused = false }) {
 
           <button
             className="banner_btn_glass_info"
-            onClick={() => movie && onOpenModal && onOpenModal(movie)}
+            onClick={() => movie?.id && navigate(`/movie/${movie.id}/${mediaType}`)}
           >
             <Info size={19} /> {mediaType === "tv" ? "Overview & Episodes" : "Overview & Cast"}
           </button>

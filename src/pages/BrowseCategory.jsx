@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import MovieCard from "../components/MovieCard";
-import MediaModal from "../components/MediaModal";
 import Footer from "../components/Footer";
 import ToastContainer from "../components/Toast";
 import api from "../services/api";
@@ -42,7 +41,6 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [selectedMedia, setSelectedMedia] = useState(null);
 
   useEffect(() => {
     if (genreParam) {
@@ -146,7 +144,6 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
                 <MovieCard
                   key={`${item.id}-${idx}`}
                   movie={{ ...item, media_type: type }}
-                  onOpenModal={setSelectedMedia}
                 />
               ))}
             </div>
@@ -166,14 +163,6 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
           </>
         )}
       </div>
-
-      {selectedMedia && (
-        <MediaModal
-          media={selectedMedia}
-          onClose={() => setSelectedMedia(null)}
-          onSelectMedia={(item) => setSelectedMedia(item)}
-        />
-      )}
 
       <Footer />
     </div>

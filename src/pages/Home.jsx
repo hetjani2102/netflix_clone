@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import Navbar from "../components/Navbar";
 import Banner from "../components/Banner";
 import Row from "../components/Row";
-import MediaModal from "../components/MediaModal";
 import ProfileSelect from "../components/ProfileSelect";
 import Footer from "../components/Footer";
 import ToastContainer from "../components/Toast";
@@ -13,7 +12,6 @@ import {
 } from "../services/storage";
 
 function Home() {
-  const [selectedMedia, setSelectedMedia] = useState(null);
   const [continueWatchingList, setContinueWatchingList] = useState([]);
   const [showProfileSelect, setShowProfileSelect] = useState(false);
   const [currentProfile, setCurrentProfile] = useState(getActiveProfile());
@@ -50,10 +48,7 @@ function Home() {
       <Navbar onSwitchProfile={() => setShowProfileSelect(true)} />
       <ToastContainer />
 
-      <Banner
-        onOpenModal={setSelectedMedia}
-        isPaused={Boolean(selectedMedia)}
-      />
+      <Banner />
 
       <div className="ott_rows_container">
         {/* Continue Watching for Active User */}
@@ -63,7 +58,6 @@ function Home() {
             customItems={continueWatchingList}
             isBackdrop={true}
             isContinueWatching={true}
-            onOpenModal={setSelectedMedia}
           />
         )}
 
@@ -73,7 +67,6 @@ function Home() {
           fetchUrl={requests.fetchTrendingMovies}
           explorePath="/movies"
           isTop10={true}
-          onOpenModal={setSelectedMedia}
         />
 
         {/* Top 10 TV Shows */}
@@ -82,7 +75,6 @@ function Home() {
           fetchUrl={requests.fetchTrendingTV}
           explorePath="/tv"
           isTop10={true}
-          onOpenModal={setSelectedMedia}
         />
 
         <Row
@@ -90,21 +82,18 @@ function Home() {
           fetchUrl={requests.fetchTrending}
           explorePath="/popular"
           isLarge={true}
-          onOpenModal={setSelectedMedia}
         />
 
         <Row
           title="Critically Acclaimed Masterpieces"
           fetchUrl={requests.fetchTopRated}
           explorePath="/movies"
-          onOpenModal={setSelectedMedia}
         />
 
         <Row
           title="Adrenaline & Action Blockbusters"
           fetchUrl={requests.fetchActionMovies}
           explorePath="/movies?genre=28"
-          onOpenModal={setSelectedMedia}
         />
 
         <Row
@@ -112,53 +101,38 @@ function Home() {
           fetchUrl={requests.fetchDramaTV}
           explorePath="/tv?genre=18"
           isBackdrop={true}
-          onOpenModal={setSelectedMedia}
         />
 
         <Row
           title="Sci-Fi & Cyberpunk Universes"
           fetchUrl={requests.fetchSciFiMovies}
           explorePath="/movies?genre=878"
-          onOpenModal={setSelectedMedia}
         />
 
         <Row
           title="Smart & Hilarious Comedies"
           fetchUrl={requests.fetchComedyMovies}
           explorePath="/movies?genre=35"
-          onOpenModal={setSelectedMedia}
         />
 
         <Row
           title="Chilling Horrors & Dark Thrillers"
           fetchUrl={requests.fetchHorrorMovies}
           explorePath="/movies?genre=27"
-          onOpenModal={setSelectedMedia}
         />
 
         <Row
           title="Deep Romances & Connections"
           fetchUrl={requests.fetchRomanceMovies}
           explorePath="/movies?genre=10749"
-          onOpenModal={setSelectedMedia}
         />
 
         <Row
           title="Eye-Opening Docuseries"
           fetchUrl={requests.fetchDocumentaries}
           explorePath="/movies?genre=99"
-          onOpenModal={setSelectedMedia}
         />
       </div>
-
-      {/* Media Modal */}
-      {selectedMedia && (
-        <MediaModal
-          media={selectedMedia}
-          onClose={() => setSelectedMedia(null)}
-          onSelectMedia={(newMedia) => setSelectedMedia(newMedia)}
-        />
-      )}
 
       {/* Global OTT Footer */}
       <Footer />
