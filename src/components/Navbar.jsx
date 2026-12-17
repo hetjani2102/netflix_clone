@@ -2,11 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   Search,
-  User,
   ChevronDown,
-  LogOut,
-  Users,
-  Bookmark,
   Sparkles,
   Zap,
   Compass,
@@ -17,15 +13,6 @@ import {
   Flame,
   Heart,
 } from "lucide-react";
-import {
-  getActiveProfile,
-  getProfiles,
-  setActiveProfile,
-  resetProfileSession,
-  clearUserCache,
-} from "../services/storage";
-import { clearAuthSession } from "../services/backend";
-import { showToast } from "./Toast";
 
 const HEADER_CATEGORIES = [
   { name: "Action & Adventure", path: "/movies?genre=28", tag: "Popular", icon: Zap },
@@ -39,19 +26,15 @@ const HEADER_CATEGORIES = [
   { name: "Romance & Drama", path: "/movies?genre=10749", tag: "Stories", icon: Heart },
 ];
 
-function Navbar({ onSwitchProfile }) {
+function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoriesOpen, setCategoriesOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const [activeProfile, setActiveProfileState] = useState(getActiveProfile());
-  const [allProfiles, setAllProfiles] = useState(getProfiles());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navigate = useNavigate();
   const searchInputRef = useRef(null);
-  const profileRef = useRef(null);
   const categoriesRef = useRef(null);
 
   useEffect(() => {
@@ -63,23 +46,7 @@ function Navbar({ onSwitchProfile }) {
   }, []);
 
   useEffect(() => {
-    const handleProfileUpdate = () => {
-      setActiveProfileState(getActiveProfile());
-      setAllProfiles(getProfiles());
-    };
-    window.addEventListener("profileUpdated", handleProfileUpdate);
-    window.addEventListener("profilesChanged", handleProfileUpdate);
-    return () => {
-      window.removeEventListener("profileUpdated", handleProfileUpdate);
-      window.removeEventListener("profilesChanged", handleProfileUpdate);
-    };
-  }, []);
-
-  useEffect(() => {
     const handleClickOutside = (e) => {
-      if (profileRef.current && !profileRef.current.contains(e.target)) {
-        setProfileOpen(false);
-      }
       if (categoriesRef.current && !categoriesRef.current.contains(e.target)) {
         setCategoriesOpen(false);
       }
@@ -94,31 +61,6 @@ function Navbar({ onSwitchProfile }) {
       navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
       setSearchOpen(false);
     }
-  };
-
-  const handleSelectOtherProfile = (p) => {
-    setActiveProfile(p);
-    setActiveProfileState(p);
-    setProfileOpen(false);
-    showToast(`Switched to ${p.name}'s profile`, "success");
-  };
-
-  const triggerSwitchProfileScreen = () => {
-    resetProfileSession();
-    setProfileOpen(false);
-    if (onSwitchProfile) {
-      onSwitchProfile();
-    } else {
-      navigate("/home");
-    }
-  };
-
-  const logout = () => {
-    clearAuthSession();
-    clearUserCache();
-    resetProfileSession();
-    showToast("Signed out successfully", "info");
-    navigate("/");
   };
 
   return (
@@ -140,10 +82,9 @@ function Navbar({ onSwitchProfile }) {
             Movies
           </NavLink>
           <NavLink to="/popular" className={({ isActive }) => (isActive ? "nav_item active" : "nav_item")}>
-            New & Popular
+            New &amp; Popular
           </NavLink>
 
-          {/* Categories Listing in Header like premier streaming apps */}
           <div className="nav_categories_wrapper" ref={categoriesRef}>
             <button
               type="button"
@@ -157,7 +98,7 @@ function Navbar({ onSwitchProfile }) {
             {categoriesOpen && (
               <div className="categories_dropdown_menu">
                 <div className="categories_dropdown_header">
-                  <span>Browse by Channel & Genre</span>
+                  <span>Browse by Channel &amp; Genre</span>
                 </div>
                 <div className="categories_dropdown_grid">
                   {HEADER_CATEGORIES.map((cat) => {
@@ -221,90 +162,12 @@ function Navbar({ onSwitchProfile }) {
           </form>
         </div>
 
-        {/* Kids Badge indicator if active profile is kids */}
-        {activeProfile.isKids && <span className="navbar_kids_badge">KIDS</span>}
-
-        {/* Account / Profile Menu */}
-        <div className="profile_menu_container" ref={profileRef}>
-          <button
-            type="button"
-            className="profile_trigger profile_pill_trigger"
-            onClick={() => setProfileOpen(!profileOpen)}
-            aria-label="Account menu"
-          >
-            <span className="profile_icon_badge">
-              <User size={16} />
-            </span>
-            <span className="profile_trigger_name">{activeProfile.name}</span>
-            <ChevronDown size={14} className={`chevron ${profileOpen ? "rotate" : ""}`} />
-          </button>
-
-          {profileOpen && (
-            <div className="profile_dropdown">
-              {/* Active Profile Info */}
-              <div className="profile_info_card">
-                <div className="profile_initial_badge">
-                  {(activeProfile.name || "U").charAt(0).toUpperCase()}
-                </div>
-                <div>
-                  <p className="user_name">{activeProfile.name}</p>
-                  <p className="user_badge">{activeProfile.plan}</p>
-                </div>
-              </div>
-
-              {/* Other Profiles Switcher */}
-              <div className="switch_profiles_list">
-                {allProfiles
-                  .filter((p) => p.id !== activeProfile.id)
-                  .map((p) => (
-                    <div
-                      key={p.id}
-                      className="profile_switch_item"
-                      onClick={() => handleSelectOtherProfile(p)}
-                    >
-                      <div className="profile_switch_initial">
-                        {(p.name || "U").charAt(0).toUpperCase()}
-                      </div>
-                      <span>{p.name}</span>
-                      {p.isKids && <span className="mini_kids_tag">KIDS</span>}
-                    </div>
-                  ))}
-              </div>
-
-              <div className="dropdown_divider" />
-
-              <button className="dropdown_link" onClick={triggerSwitchProfileScreen}>
-                <Users size={16} /> Manage / Switch Profiles
-              </button>
-
-              <Link
-                to="/watchlist"
-                className="dropdown_link"
-                onClick={() => setProfileOpen(false)}
-              >
-                <Bookmark size={16} /> My Watchlist
-              </Link>
-              <Link
-                to="/popular"
-                className="dropdown_link"
-                onClick={() => setProfileOpen(false)}
-              >
-                <Sparkles size={16} /> New & Popular
-              </Link>
-
-              <div className="dropdown_divider" />
-
-              <button className="dropdown_logout" onClick={logout}>
-                <LogOut size={16} /> Sign Out of MoviesHub
-              </button>
-            </div>
-          )}
-        </div>
-
         {/* Mobile Hamburger */}
         <button
+          type="button"
           className="mobile_hamburger"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label="Menu"
         >
           <span className="bar" />
           <span className="bar" />
@@ -318,7 +181,7 @@ function Navbar({ onSwitchProfile }) {
           <NavLink to="/home" onClick={() => setMobileMenuOpen(false)}>Home</NavLink>
           <NavLink to="/tv" onClick={() => setMobileMenuOpen(false)}>TV Shows</NavLink>
           <NavLink to="/movies" onClick={() => setMobileMenuOpen(false)}>Movies</NavLink>
-          <NavLink to="/popular" onClick={() => setMobileMenuOpen(false)}>New & Popular</NavLink>
+          <NavLink to="/popular" onClick={() => setMobileMenuOpen(false)}>New &amp; Popular</NavLink>
           <NavLink to="/watchlist" onClick={() => setMobileMenuOpen(false)}>My List</NavLink>
 
           <div className="mobile_categories_group">
@@ -334,9 +197,6 @@ function Navbar({ onSwitchProfile }) {
               </Link>
             ))}
           </div>
-
-          <button className="mobile_link_btn" onClick={triggerSwitchProfileScreen}>Switch Profile</button>
-          <button className="mobile_logout" onClick={logout}>Sign Out</button>
         </div>
       )}
     </nav>

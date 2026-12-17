@@ -2,50 +2,28 @@ import React, { useState, useEffect } from "react";
 import Navbar from "../components/Navbar";
 import Banner from "../components/Banner";
 import Row from "../components/Row";
-import ProfileSelect from "../components/ProfileSelect";
 import Footer from "../components/Footer";
 import ToastContainer from "../components/Toast";
 import requests from "../services/requests";
-import {
-  getContinueWatching,
-  getActiveProfile,
-} from "../services/storage";
+import { getContinueWatching } from "../services/storage";
 
 function Home() {
   const [continueWatchingList, setContinueWatchingList] = useState([]);
-  const [showProfileSelect, setShowProfileSelect] = useState(false);
-  const [currentProfile, setCurrentProfile] = useState(getActiveProfile());
 
   useEffect(() => {
     setContinueWatchingList(getContinueWatching());
     const handleUpdate = () => setContinueWatchingList(getContinueWatching());
-    const handleProfileSessionReset = () => setShowProfileSelect(true);
-    const handleProfileUpdated = () => setCurrentProfile(getActiveProfile());
 
     window.addEventListener("continueWatchingUpdated", handleUpdate);
-    window.addEventListener("profileSessionReset", handleProfileSessionReset);
-    window.addEventListener("profileUpdated", handleProfileUpdated);
 
     return () => {
       window.removeEventListener("continueWatchingUpdated", handleUpdate);
-      window.removeEventListener("profileSessionReset", handleProfileSessionReset);
-      window.removeEventListener("profileUpdated", handleProfileUpdated);
     };
   }, []);
 
-  // If user explicitly triggers switch profile modal
-  if (showProfileSelect) {
-    return (
-      <>
-        <ToastContainer />
-        <ProfileSelect onProfileSelected={() => setShowProfileSelect(false)} />
-      </>
-    );
-  }
-
   return (
     <div className="ott_home_page">
-      <Navbar onSwitchProfile={() => setShowProfileSelect(true)} />
+      <Navbar />
       <ToastContainer />
 
       <Banner />
