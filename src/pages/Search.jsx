@@ -95,6 +95,8 @@ function Search() {
             type="text"
             placeholder="Search movies, TV shows, genres, actors..."
             value={query}
+            autoComplete="off"
+            spellCheck={false}
             onChange={(e) => handleQueryChange(e.target.value)}
             autoFocus
           />

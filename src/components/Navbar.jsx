@@ -13,6 +13,7 @@ import {
   Flame,
   Heart,
 } from "lucide-react";
+import SearchSuggestions from "./SearchSuggestions";
 
 const HEADER_CATEGORIES = [
   { name: "Action & Adventure", path: "/movies?genre=28", tag: "Popular", icon: Zap },
@@ -30,11 +31,13 @@ function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navigate = useNavigate();
   const searchInputRef = useRef(null);
+  const searchContainerRef = useRef(null);
   const categoriesRef = useRef(null);
 
   useEffect(() => {
@@ -50,6 +53,9 @@ function Navbar() {
       if (categoriesRef.current && !categoriesRef.current.contains(e.target)) {
         setCategoriesOpen(false);
       }
+      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target)) {
+        setSuggestionsOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -60,6 +66,7 @@ function Navbar() {
     if (searchQuery.trim()) {
       navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
       setSearchOpen(false);
+      setSuggestionsOpen(false);
     }
   };
 
@@ -132,15 +139,22 @@ function Navbar() {
       </div>
 
       <div className="navbar_right">
-        {/* Search Bar */}
-        <div className={`ott_search_container ${searchOpen ? "open" : ""}`}>
+        {/* Search Bar with Live Suggestions */}
+        <div
+          className={`ott_search_container ${searchOpen ? "open" : ""}`}
+          ref={searchContainerRef}
+        >
           <button
             type="button"
             className="search_toggle_btn"
             onClick={() => {
-              setSearchOpen(!searchOpen);
-              if (!searchOpen) {
+              const nextOpen = !searchOpen;
+              setSearchOpen(nextOpen);
+              if (nextOpen) {
+                setSuggestionsOpen(true);
                 setTimeout(() => searchInputRef.current?.focus(), 150);
+              } else {
+                setSuggestionsOpen(false);
               }
             }}
             aria-label="Search"
@@ -152,14 +166,47 @@ function Navbar() {
               ref={searchInputRef}
               type="text"
               className="search_input"
-              placeholder="Titles, people, genres..."
+              placeholder="Titles, movies, series..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+              onFocus={() => setSuggestionsOpen(true)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSuggestionsOpen(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setSuggestionsOpen(false);
+                  if (!searchQuery) setSearchOpen(false);
+                }
+              }}
               onBlur={() => {
-                if (!searchQuery) setSearchOpen(false);
+                setTimeout(() => {
+                  setSuggestionsOpen(false);
+                  if (!searchQuery) setSearchOpen(false);
+                }, 150);
               }}
             />
           </form>
+
+          {searchOpen && (
+            <SearchSuggestions
+              query={searchQuery}
+              isOpen={suggestionsOpen}
+              align="right"
+              onSelectItem={(item) => {
+                setSuggestionsOpen(false);
+                setSearchOpen(false);
+                navigate(`/movie/${item.id}/${item.media_type}`);
+              }}
+              onViewAll={() => {
+                setSuggestionsOpen(false);
+                setSearchOpen(false);
+                navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+              }}
+            />
+          )}
         </div>
 
         {/* Mobile Hamburger */}

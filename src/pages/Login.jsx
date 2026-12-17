@@ -1,15 +1,29 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Play, Search, Film, Tv, Sparkles, Subtitles, Server, ShieldCheck } from "lucide-react";
 import Footer from "../components/Footer";
+import SearchSuggestions from "../components/SearchSuggestions";
 
 function Login() {
   const [query, setQuery] = useState("");
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const navigate = useNavigate();
+  const searchWrapperRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (searchWrapperRef.current && !searchWrapperRef.current.contains(e.target)) {
+        setSuggestionsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
 
   const handleSearch = (e) => {
     e.preventDefault();
     const trimmed = query.trim();
+    setSuggestionsOpen(false);
     if (trimmed) {
       navigate(`/search?q=${encodeURIComponent(trimmed)}`);
     } else {
@@ -45,19 +59,43 @@ function Login() {
             multi-server playback and built-in subtitles — jump straight in without sign-ups.
           </p>
 
-          <form className="landing_search_form" onSubmit={handleSearch}>
-            <Search size={20} className="landing_search_icon" />
-            <input
-              type="text"
-              placeholder="Search movies, series, or genres..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              aria-label="Search movies and TV shows"
+          <div className="landing_search_wrapper" ref={searchWrapperRef}>
+            <form className="landing_search_form" onSubmit={handleSearch}>
+              <Search size={20} className="landing_search_icon" />
+              <input
+                type="text"
+                placeholder="Search movies, series, or genres..."
+                value={query}
+                autoComplete="off"
+                spellCheck={false}
+                onFocus={() => setSuggestionsOpen(true)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setSuggestionsOpen(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setSuggestionsOpen(false);
+                }}
+                aria-label="Search movies and TV shows"
+              />
+              <button type="submit" className="landing_search_btn">
+                Search
+              </button>
+            </form>
+
+            <SearchSuggestions
+              query={query}
+              isOpen={suggestionsOpen}
+              onSelectItem={(item) => {
+                setSuggestionsOpen(false);
+                navigate(`/movie/${item.id}/${item.media_type}`);
+              }}
+              onViewAll={() => {
+                setSuggestionsOpen(false);
+                navigate(`/search?q=${encodeURIComponent(query.trim())}`);
+              }}
             />
-            <button type="submit" className="landing_search_btn">
-              Search
-            </button>
-          </form>
+          </div>
 
           <div className="landing_cta_row">
             <Link to="/home" className="landing_watch_here_btn">
