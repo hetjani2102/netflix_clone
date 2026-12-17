@@ -1168,11 +1168,11 @@ button {
   border-radius: 5px;
   letter-spacing: 0.6px;
   z-index: 4;
-  transition: right 0.2s ease;
+  transition: opacity 0.18s ease, right 0.2s ease;
 }
 
 .cinema_card:hover .card_quality_pill.with_dismiss {
-  right: 42px;
+  opacity: 0;
 }
 
 /* Dismiss / Remove Button on Continue Watching cards */

@@ -190,7 +190,15 @@ function MovieCard({
 
           {movie.progress !== undefined && (
             <span className="card_remaining_tag">
-              {Math.max(10, Math.round((100 - movie.progress) * 0.9))}m left
+              {movie.progress <= 3
+                ? "Just started"
+                : `${Math.max(
+                    1,
+                    Math.round(
+                      ((100 - movie.progress) / 100) *
+                        (Number(movie.runtime) || (mediaType === "tv" ? 45 : 110))
+                    )
+                  )}m left`}
             </span>
           )}
         </div>

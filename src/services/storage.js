@@ -193,10 +193,15 @@ export function isInWatchlist(id) {
 // Continue Watching
 export function getContinueWatching() {
   const data = localStorage.getItem(CONTINUE_WATCHING_KEY);
-  return data ? JSON.parse(data) : [];
+  const parsed = data ? JSON.parse(data) : [];
+  return parsed.map((item) =>
+    item.progressSource === "actual"
+      ? item
+      : { ...item, progress: 2 }
+  );
 }
 
-export function saveProgress(item, progressPercent = 35) {
+export function saveProgress(item, progressPercent = 2) {
   const list = getContinueWatching();
   const filtered = list.filter((m) => String(m.id) !== String(item.id));
   const updated = [

@@ -29,6 +29,7 @@ import { API_KEY } from "../services/requests";
 import { pickOfficialTrailer } from "../utils/trailers";
 import { getMediaQuality } from "../utils/quality";
 import {
+  getContinueWatching,
   saveProgress,
   addToWatchlist,
   removeFromWatchlist,
@@ -161,6 +162,7 @@ function Watch() {
 
   useEffect(() => {
     let cancelled = false;
+    let progressTimer = null;
 
     async function loadMedia() {
       setTrailerLoaded(false);
@@ -189,15 +191,44 @@ function Watch() {
         }
         setTrailerLoaded(true);
 
-        saveProgress(
-          {
-            ...data,
-            media_type: type,
-            currentSeason: seasonParam,
-            currentEpisode: episodeParam,
-          },
-          Math.floor(Math.random() * 40) + 25
-        );
+        // Preserve real tracked progress on same title/episode; otherwise start fresh at 2%
+        const existing = getContinueWatching().find((m) => String(m.id) === String(id));
+        const sameEpisode =
+          type !== "tv" ||
+          (existing?.currentSeason === seasonParam && existing?.currentEpisode === episodeParam);
+        const startPercent =
+          existing?.progressSource === "actual" && sameEpisode && existing?.progress
+            ? Math.min(98, Math.max(2, Number(existing.progress)))
+            : 2;
+
+        const totalRuntimeMins =
+          type === "movie"
+            ? Number(data.runtime) || 110
+            : Number(data.episode_run_time?.[0]) || 45;
+        const sessionStartMs = Date.now();
+        const baseWatchedMins = (startPercent / 100) * totalRuntimeMins;
+
+        const payload = {
+          ...data,
+          media_type: type,
+          currentSeason: seasonParam,
+          currentEpisode: episodeParam,
+          progressSource: "actual",
+        };
+
+        saveProgress(payload, startPercent);
+
+        progressTimer = setInterval(() => {
+          if (document.visibilityState !== "visible") return;
+          const elapsedMins = (Date.now() - sessionStartMs) / 60000;
+          const pct = Math.min(
+            98,
+            Math.max(2, Math.round(((baseWatchedMins + elapsedMins) / totalRuntimeMins) * 100))
+          );
+          if (pct > startPercent) {
+            saveProgress(payload, pct);
+          }
+        }, 15000);
       } catch (err) {
         console.error("Failed to load media", err);
         setTrailerLoaded(true);
@@ -208,6 +239,7 @@ function Watch() {
     loadMedia();
     return () => {
       cancelled = true;
+      if (progressTimer) clearInterval(progressTimer);
     };
   }, [id, type, seasonParam, episodeParam]);
 
