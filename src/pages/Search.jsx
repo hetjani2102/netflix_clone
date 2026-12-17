@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Search as SearchIcon, X, Sparkles } from "lucide-react";
+import { Search as SearchIcon, X, Sparkles, Film } from "lucide-react";
 import Navbar from "../components/Navbar";
 import MovieCard from "../components/MovieCard";
+import Footer from "../components/Footer";
 import ToastContainer from "../components/Toast";
 import api from "../services/api";
 import { API_KEY } from "../services/requests";
@@ -140,13 +141,28 @@ function Search() {
 
         {!loading && query && displayedResults.length === 0 && (
           <div className="search_empty_state">
-            <p className="no_results_text">No matches found for "{query}"</p>
-            <p className="suggestions_hint">Suggestions:</p>
-            <ul>
-              <li>Try different keywords or check spelling</li>
-              <li>Looking for a movie or TV show? Try searching by actor or director</li>
-              <li>Explore popular trending titles below</li>
-            </ul>
+            <div className="empty_icon_box">
+              <Film size={34} />
+            </div>
+            <p className="no_results_text">No matches found for &ldquo;{query}&rdquo;</p>
+            <p className="suggestions_hint">
+              Try checking your spelling, searching by actor or genre, or pick a popular search below:
+            </p>
+            <div className="tags_cloud" style={{ marginBottom: "22px" }}>
+              {POPULAR_SEARCH_TAGS.slice(0, 6).map((tag, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  className="search_tag_chip"
+                  onClick={() => handleQueryChange(tag)}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="browse_cta_btn" onClick={clearSearch}>
+              Clear Search
+            </button>
           </div>
         )}
 
@@ -180,6 +196,8 @@ function Search() {
           </div>
         )}
       </div>
+
+      <Footer />
     </div>
   );
 }
