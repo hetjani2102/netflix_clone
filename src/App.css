@@ -4421,3 +4421,40 @@ button {
   color: #080a0f;
   border-color: transparent;
 }
+
+/* Quality Badges: CAM Print vs HD vs Soon */
+.card_quality_pill.cam,
+.watch_quality_pill.cam,
+.ott_quality_badge.cam {
+  background: rgba(245, 158, 11, 0.22);
+  border: 1px solid rgba(245, 158, 11, 0.65);
+  color: #fbbf24;
+}
+
+.card_quality_pill.soon,
+.watch_quality_pill.soon {
+  background: rgba(148, 163, 184, 0.18);
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  color: #cbd5e1;
+}
+
+.watch_quality_pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.5px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #7dd3fc;
+}
+
+.modal_cam_notice {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  color: #fde68a;
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+}

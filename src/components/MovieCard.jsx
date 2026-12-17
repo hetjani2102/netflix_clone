@@ -7,6 +7,7 @@ import {
   isInWatchlist,
   removeFromContinueWatching,
 } from "../services/storage";
+import { getMediaQuality } from "../utils/quality";
 import { showToast } from "./Toast";
 
 function MovieCard({
@@ -85,6 +86,7 @@ function MovieCard({
   const releaseYear = (movie.release_date || movie.first_air_date || "2024").slice(0, 4);
 
   const hasDismiss = Boolean(isContinueWatching || movie.progress !== undefined);
+  const quality = getMediaQuality(movie, mediaType);
 
   return (
     <div
@@ -110,8 +112,12 @@ function MovieCard({
           </div>
         )}
 
-        {/* Quality Tag (Shifts left when Continue Watching X button is present) */}
-        <span className={`card_quality_pill ${hasDismiss ? "with_dismiss" : ""}`}>HD</span>
+        {/* Quality Tag (HD vs CAM vs Soon) */}
+        <span
+          className={`card_quality_pill ${quality.isCam ? "cam" : quality.isUpcoming ? "soon" : ""} ${hasDismiss ? "with_dismiss" : ""}`}
+        >
+          {quality.badgeText}
+        </span>
 
         {mediaType === "tv" && movie.currentSeason && (
           <span className="card_episode_tag">

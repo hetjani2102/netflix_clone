@@ -5,6 +5,7 @@ import YouTube from "react-youtube";
 import api from "../services/api";
 import { API_KEY } from "../services/requests";
 import { getOfficialTrailers, pickOfficialTrailer } from "../utils/trailers";
+import { getMediaQuality } from "../utils/quality";
 import { addToWatchlist, removeFromWatchlist, isInWatchlist, toggleLike, isLiked } from "../services/storage";
 import { showToast } from "./Toast";
 
@@ -50,8 +51,12 @@ function MediaModal({ media, onClose, onSelectMedia }) {
 
     async function fetchAllDetails() {
       try {
+        const detailUrl =
+          type === "movie"
+            ? `/movie/${id}?api_key=${API_KEY}&append_to_response=release_dates`
+            : `/tv/${id}?api_key=${API_KEY}`;
         const [detailsRes, creditsRes, videosRes, similarRes] = await Promise.all([
-          api.get(`/${type}/${id}?api_key=${API_KEY}`),
+          api.get(detailUrl),
           api.get(`/${type}/${id}/credits?api_key=${API_KEY}`).catch(() => ({ data: { cast: [] } })),
           api.get(`/${type}/${id}/videos?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
           api.get(`/${type}/${id}/recommendations?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
@@ -183,6 +188,7 @@ function MediaModal({ media, onClose, onSelectMedia }) {
   };
 
   const ratingScore = (details?.vote_average || media.vote_average || 8.0).toFixed(1);
+  const quality = getMediaQuality(details || media, type);
 
   return (
     <div className="ott_modal_backdrop" onClick={onClose}>
@@ -308,7 +314,9 @@ function MediaModal({ media, onClose, onSelectMedia }) {
                 {(details?.release_date || details?.first_air_date || "").slice(0, 4)}
               </span>
               <span className="ott_age_badge">16+</span>
-              <span className="ott_quality_badge">4K Ultra HD</span>
+              <span className={`ott_quality_badge ${quality.isCam ? "cam" : ""}`}>
+                {quality.label}
+              </span>
               <span className="ott_audio_badge">5.1 Atmos</span>
               {type === "movie" ? (
                 <span className="ott_duration">{details?.runtime ? `${details.runtime}m` : "2h 15m"}</span>
@@ -369,6 +377,11 @@ function MediaModal({ media, onClose, onSelectMedia }) {
           {/* Tab 1: Overview & Cast */}
           {activeTab === "overview" && (
             <div className="ott_tab_overview">
+              {quality.isCam && (
+                <p className="modal_cam_notice">
+                  <strong>Quality Info:</strong> {quality.description}
+                </p>
+              )}
               <p className="ott_synopsis">{details?.overview || media.overview}</p>
 
               {credits?.cast && credits.cast.length > 0 && (

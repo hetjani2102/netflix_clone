@@ -27,6 +27,7 @@ import ToastContainer, { showToast } from "../components/Toast";
 import api from "../services/api";
 import { API_KEY } from "../services/requests";
 import { pickOfficialTrailer } from "../utils/trailers";
+import { getMediaQuality } from "../utils/quality";
 import {
   saveProgress,
   addToWatchlist,
@@ -38,8 +39,19 @@ import {
 
 const SERVERS = [
   {
+    id: "autoembed",
+    shortName: "Server 1: AutoEmbed",
+    tag: "HD / CAM",
+    isEmbed: true,
+    sandboxSupported: true,
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://autoembed.co/tv/tmdb/${id}-${s}-${e}`
+        : `https://autoembed.co/movie/tmdb/${id}`,
+  },
+  {
     id: "vidsrc-me",
-    shortName: "Server 1: VidSrc (Subtitles)",
+    shortName: "Server 2: VidSrc (Subtitles)",
     tag: "HD • CC",
     isEmbed: true,
     sandboxSupported: true,
@@ -50,8 +62,8 @@ const SERVERS = [
   },
   {
     id: "2embed",
-    shortName: "Server 2: 2Embed (Subtitles)",
-    tag: "Multi-Sub",
+    shortName: "Server 3: 2Embed",
+    tag: "Multi-Host",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -61,7 +73,7 @@ const SERVERS = [
   },
   {
     id: "vidsrc-su",
-    shortName: "Server 3: VidSrc SU",
+    shortName: "Server 4: VidSrc SU",
     tag: "HD • CC",
     isEmbed: true,
     sandboxSupported: true,
@@ -71,19 +83,19 @@ const SERVERS = [
         : `https://vidsrc.su/embed/movie/${id}`,
   },
   {
-    id: "autoembed",
-    shortName: "Server 4: AutoEmbed",
-    tag: "Fast HD",
+    id: "nontongo",
+    shortName: "Server 5: NonTonGo",
+    tag: "Mirror",
     isEmbed: true,
     sandboxSupported: true,
     getUrl: (id, type, s, e) =>
       type === "tv"
-        ? `https://autoembed.co/tv/tmdb/${id}-${s}-${e}`
-        : `https://autoembed.co/movie/tmdb/${id}`,
+        ? `https://www.nontongo.win/embed/tv/${id}/${s}/${e}`
+        : `https://www.nontongo.win/embed/movie/${id}`,
   },
   {
     id: "vidsrc-pm",
-    shortName: "Server 5: VidSrc PM",
+    shortName: "Server 6: VidSrc PM",
     tag: "Backup",
     isEmbed: true,
     sandboxSupported: true,
@@ -115,9 +127,9 @@ function Watch() {
   const seasonParam = Number(searchParams.get("season")) || 1;
   const episodeParam = Number(searchParams.get("episode")) || 1;
 
-  const [selectedServer, setSelectedServer] = useState("vidsrc-me");
+  const [selectedServer, setSelectedServer] = useState("autoembed");
   const [reloadNonce, setReloadNonce] = useState(0);
-  const [popupShield, setPopupShield] = useState(true);
+  const [popupShield, setPopupShield] = useState(false);
   const [lightsOff, setLightsOff] = useState(false);
   const [dismissedNotice, setDismissedNotice] = useState(false);
 
@@ -154,8 +166,12 @@ function Watch() {
       setTrailerLoaded(false);
       setVideoKey(null);
       try {
+        const detailEndpoint =
+          type === "movie"
+            ? `/movie/${id}?api_key=${API_KEY}&append_to_response=release_dates`
+            : `/tv/${id}?api_key=${API_KEY}`;
         const [mediaRes, videosRes, recRes, extRes] = await Promise.all([
-          api.get(`/${type}/${id}?api_key=${API_KEY}`),
+          api.get(detailEndpoint),
           api.get(`/${type}/${id}/videos?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
           api.get(`/${type}/${id}/recommendations?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
           api.get(`/${type}/${id}/external_ids?api_key=${API_KEY}`).catch(() => ({ data: {} })),
@@ -218,11 +234,18 @@ function Watch() {
   const activeServerObj = SERVERS.find((s) => s.id === selectedServer) || SERVERS[0];
   const titleText = media?.title || media?.name || "Now Playing";
   const releaseDate = media?.first_air_date || media?.release_date;
-  const isUpcoming = Boolean(
-    (releaseDate && new Date(releaseDate) > new Date()) ||
-      media?.status === "In Production" ||
-      media?.status === "Planned"
-  );
+  const quality = getMediaQuality(media, type);
+  const isUpcoming = quality.isUpcoming;
+
+  const embedServers = SERVERS.filter((s) => s.isEmbed);
+  const tryNextServer = () => {
+    const idx = embedServers.findIndex((s) => s.id === selectedServer);
+    const next = embedServers[(idx + 1) % embedServers.length];
+    if (next) {
+      setSelectedServer(next.id);
+      showToast(`Switched to ${next.shortName}`, "info");
+    }
+  };
 
   const seasons = (media?.seasons || []).filter((s) => s.season_number > 0);
   const currentEpData =
@@ -290,7 +313,14 @@ function Watch() {
           </button>
 
           <div className="watch_title_meta">
-            <h1>{titleText}</h1>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <h1>{titleText}</h1>
+              {media && (
+                <span className={`watch_quality_pill ${quality.isCam ? "cam" : quality.isUpcoming ? "soon" : "hd"}`}>
+                  {quality.label}
+                </span>
+              )}
+            </div>
             {type === "tv" ? (
               <span className="watch_ep_badge">
                 Season {seasonParam} • Episode {episodeParam}
@@ -320,10 +350,10 @@ function Watch() {
                   "info"
                 );
               }}
-              title="Blocks external embed players from opening new ad tabs"
+              title="Optional strict iframe sandbox (keep OFF if a stream server fails to play)"
             >
               {popupShield ? <ShieldCheck size={15} /> : <ShieldOff size={15} />}
-              {popupShield ? "Popup Shield: ON" : "Popup Shield: OFF"}
+              {popupShield ? "Strict Sandbox: ON" : "Strict Sandbox: OFF"}
             </button>
           )}
 
@@ -347,6 +377,22 @@ function Watch() {
 
       {/* Main Video Stage */}
       <div className="watch_stage_shell">
+        {quality.isCam && !dismissedNotice && (
+          <div className="watch_upcoming_notice">
+            <span>
+              <strong>CAM Print Notice:</strong> {titleText} is currently in theaters only, so
+              streams are available in <strong>CAM Print</strong> quality until the Digital HD release.
+            </span>
+            <button
+              type="button"
+              className="watch_notice_dismiss"
+              onClick={() => setDismissedNotice(true)}
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
         {isUpcoming && !dismissedNotice && selectedServer !== "official" && (
           <div className="watch_upcoming_notice">
             <span>
@@ -419,7 +465,7 @@ function Watch() {
                       <button
                         type="button"
                         className="watch_notice_btn"
-                        onClick={() => setSelectedServer("vidsrc-me")}
+                        onClick={() => setSelectedServer("autoembed")}
                       >
                         Try Stream Server 1
                       </button>
@@ -463,15 +509,25 @@ function Watch() {
               </button>
             ))}
             {activeServerObj.isEmbed && (
-              <button
-                type="button"
-                className="watch_server_pill"
-                onClick={() => setReloadNonce((n) => n + 1)}
-                title="Reload current server"
-              >
-                <RotateCw size={12} style={{ marginRight: 4, verticalAlign: "-1px" }} />
-                Reload
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="watch_server_pill"
+                  onClick={() => setReloadNonce((n) => n + 1)}
+                  title="Reload current server"
+                >
+                  <RotateCw size={12} style={{ marginRight: 4, verticalAlign: "-1px" }} />
+                  Reload
+                </button>
+                <button
+                  type="button"
+                  className="watch_server_pill"
+                  onClick={tryNextServer}
+                  title="Switch to next streaming server if this one doesn't play"
+                >
+                  Next Server →
+                </button>
+              </>
             )}
             <a
               href={
@@ -513,7 +569,7 @@ function Watch() {
 
         <p className="watch_subtitle_hint">
           <Captions size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
-          Subtitles (CC) are auto-loaded on Servers 1–3. Click the <strong>CC</strong> icon inside the player to pick your language, or download an <code>.srt</code> file if using Server 4.
+          If a movie/series doesn&apos;t start on Server 1, click <strong>Next Server →</strong>. For subtitles, try <strong>Server 2 (VidSrc Subtitles)</strong> or <strong>Server 3 (2Embed)</strong>, or download an <code>.srt</code> file.
         </p>
       </div>
 
@@ -602,6 +658,10 @@ function Watch() {
                 <span>
                   {type === "tv" ? <Tv size={14} style={{ verticalAlign: "-2px" }} /> : <Film size={14} style={{ verticalAlign: "-2px" }} />}{" "}
                   {type === "tv" ? "TV Series" : "Movie"}
+                </span>
+                <span>•</span>
+                <span className={`watch_quality_pill ${quality.isCam ? "cam" : quality.isUpcoming ? "soon" : "hd"}`}>
+                  {quality.label}
                 </span>
                 <span>•</span>
                 <span>{(media.release_date || media.first_air_date || "").slice(0, 4)}</span>

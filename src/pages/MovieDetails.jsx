@@ -7,6 +7,7 @@ import ToastContainer, { showToast } from "../components/Toast";
 import api from "../services/api";
 import { API_KEY } from "../services/requests";
 import { getOfficialTrailers } from "../utils/trailers";
+import { getMediaQuality } from "../utils/quality";
 import { addToWatchlist, removeFromWatchlist, isInWatchlist, toggleLike, isLiked } from "../services/storage";
 
 function MovieDetails() {
@@ -27,8 +28,12 @@ function MovieDetails() {
     async function fetchAll() {
       setLoading(true);
       try {
+        const detailUrl =
+          type === "movie"
+            ? `/movie/${id}?api_key=${API_KEY}&append_to_response=release_dates`
+            : `/tv/${id}?api_key=${API_KEY}`;
         const [movieRes, creditsRes, videosRes, similarRes] = await Promise.all([
-          api.get(`/${type}/${id}?api_key=${API_KEY}`),
+          api.get(detailUrl),
           api.get(`/${type}/${id}/credits?api_key=${API_KEY}`).catch(() => ({ data: { cast: [] } })),
           api.get(`/${type}/${id}/videos?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
           api.get(`/${type}/${id}/recommendations?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
@@ -105,6 +110,7 @@ function MovieDetails() {
   }
 
   const matchPercent = Math.min(99, Math.max(78, Math.round((movie.vote_average || 8.0) * 10 + 12)));
+  const quality = getMediaQuality(movie, type);
 
   return (
     <div className="ott_details_page">
@@ -134,7 +140,9 @@ function MovieDetails() {
                 {(movie.release_date || movie.first_air_date || "").slice(0, 4)}
               </span>
               <span className="ott_age_badge">16+</span>
-              <span className="ott_quality_badge">4K ULTRA HD</span>
+              <span className={`ott_quality_badge ${quality.isCam ? "cam" : ""}`}>
+                {quality.label}
+              </span>
               <span className="ott_audio_badge">5.1 ATMOS</span>
               {type === "movie" ? (
                 <span className="ott_duration">{movie.runtime ? `${movie.runtime}m` : "2h 15m"}</span>
@@ -174,6 +182,12 @@ function MovieDetails() {
                 <ThumbsUp size={20} fill={liked ? "white" : "none"} />
               </button>
             </div>
+
+            {quality.isCam && (
+              <p className="modal_cam_notice" style={{ maxWidth: "600px", marginBottom: "14px" }}>
+                <strong>Quality Info:</strong> {quality.description}
+              </p>
+            )}
 
             <p className="details_overview">{movie.overview}</p>
           </div>
