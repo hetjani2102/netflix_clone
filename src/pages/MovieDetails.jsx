@@ -146,7 +146,6 @@ function MovieDetails() {
               <span className={`ott_quality_badge ${quality.isCam ? "cam" : ""}`}>
                 {quality.label}
               </span>
-              <span className="ott_audio_badge">5.1 ATMOS</span>
               {type === "movie" ? (
                 <span className="ott_duration">{movie.runtime ? `${movie.runtime}m` : "2h 15m"}</span>
               ) : (

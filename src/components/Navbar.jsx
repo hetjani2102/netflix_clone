@@ -277,7 +277,7 @@ function Navbar({ onSwitchProfile }) {
                   />
                   <div>
                     <p className="notif_title">Top 10 in Movies Today</p>
-                    <p className="notif_desc">Now streaming in 4K Ultra HD & Dolby Atmos.</p>
+                    <p className="notif_desc">Trending movies — watch now across multiple servers.</p>
                     <span className="notif_time">1 day ago</span>
                   </div>
                 </div>

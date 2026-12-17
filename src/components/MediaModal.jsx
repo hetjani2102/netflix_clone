@@ -317,7 +317,6 @@ function MediaModal({ media, onClose, onSelectMedia }) {
               <span className={`ott_quality_badge ${quality.isCam ? "cam" : ""}`}>
                 {quality.label}
               </span>
-              <span className="ott_audio_badge">5.1 Atmos</span>
               {type === "movie" ? (
                 <span className="ott_duration">{details?.runtime ? `${details.runtime}m` : "2h 15m"}</span>
               ) : (
