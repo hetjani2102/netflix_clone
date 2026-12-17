@@ -16,10 +16,13 @@ import {
   Film,
   Tv,
   Captions,
+  ShieldCheck,
+  ShieldOff,
 } from "lucide-react";
 import YouTube from "react-youtube";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import CustomCinemaPlayer from "../components/CustomCinemaPlayer";
 import ToastContainer, { showToast } from "../components/Toast";
 import api from "../services/api";
 import { API_KEY } from "../services/requests";
@@ -39,6 +42,7 @@ const SERVERS = [
     shortName: "Server 1: VidSrc (Subtitles)",
     tag: "HD • CC",
     isEmbed: true,
+    sandboxSupported: true,
     getUrl: (id, type, s, e) =>
       type === "tv"
         ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}&ds_lang=en`
@@ -49,6 +53,7 @@ const SERVERS = [
     shortName: "Server 2: 2Embed (Subtitles)",
     tag: "Multi-Sub",
     isEmbed: true,
+    sandboxSupported: false,
     getUrl: (id, type, s, e) =>
       type === "tv"
         ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`
@@ -59,6 +64,7 @@ const SERVERS = [
     shortName: "Server 3: VidSrc SU",
     tag: "HD • CC",
     isEmbed: true,
+    sandboxSupported: true,
     getUrl: (id, type, s, e) =>
       type === "tv"
         ? `https://vidsrc.su/embed/tv/${id}/${s}/${e}`
@@ -69,6 +75,7 @@ const SERVERS = [
     shortName: "Server 4: AutoEmbed",
     tag: "Fast HD",
     isEmbed: true,
+    sandboxSupported: true,
     getUrl: (id, type, s, e) =>
       type === "tv"
         ? `https://autoembed.co/tv/tmdb/${id}-${s}-${e}`
@@ -79,6 +86,7 @@ const SERVERS = [
     shortName: "Server 5: VidSrc PM",
     tag: "Backup",
     isEmbed: true,
+    sandboxSupported: true,
     getUrl: (id, type, s, e) =>
       type === "tv"
         ? `https://vidsrc.pm/embed/tv/${id}/${s}/${e}`
@@ -109,6 +117,7 @@ function Watch() {
 
   const [selectedServer, setSelectedServer] = useState("vidsrc-me");
   const [reloadNonce, setReloadNonce] = useState(0);
+  const [popupShield, setPopupShield] = useState(true);
   const [lightsOff, setLightsOff] = useState(false);
   const [dismissedNotice, setDismissedNotice] = useState(false);
 
@@ -297,6 +306,27 @@ function Watch() {
         </div>
 
         <div className="watch_topbar_actions">
+          {activeServerObj.isEmbed && activeServerObj.sandboxSupported !== false && (
+            <button
+              type="button"
+              className={`watch_action_chip ${popupShield ? "active" : ""}`}
+              onClick={() => {
+                const next = !popupShield;
+                setPopupShield(next);
+                showToast(
+                  next
+                    ? "Popup Shield ON — blocks new ad tabs on click"
+                    : "Popup Shield OFF",
+                  "info"
+                );
+              }}
+              title="Blocks external embed players from opening new ad tabs"
+            >
+              {popupShield ? <ShieldCheck size={15} /> : <ShieldOff size={15} />}
+              {popupShield ? "Popup Shield: ON" : "Popup Shield: OFF"}
+            </button>
+          )}
+
           <button
             type="button"
             className={`watch_action_chip ${lightsOff ? "active" : ""}`}
@@ -346,12 +376,17 @@ function Watch() {
         <div className="watch_player_frame">
           {activeServerObj.isEmbed && (
             <iframe
-              key={`${selectedServer}-${id}-${type}-${seasonParam}-${episodeParam}-${reloadNonce}`}
+              key={`${selectedServer}-${id}-${type}-${seasonParam}-${episodeParam}-${reloadNonce}-${popupShield}`}
               src={activeServerObj.getUrl(id, type, seasonParam, episodeParam)}
               title={titleText}
               className="watch_iframe_player"
               allowFullScreen
               referrerPolicy="no-referrer"
+              sandbox={
+                popupShield && activeServerObj.sandboxSupported !== false
+                  ? "allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock"
+                  : undefined
+              }
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             />
           )}
@@ -401,24 +436,13 @@ function Watch() {
           )}
 
           {activeServerObj.isCustom && (
-            <div className="custom_video_player_box" style={{ width: "100%", height: "100%" }}>
-              <video
-                src={customVideoUrl}
-                controls
-                autoPlay
-                className="custom_html5_video"
-                style={{ height: "calc(100% - 60px)" }}
-              />
-              <form className="custom_url_bar" onSubmit={handleApplyCustomUrl}>
-                <input
-                  type="url"
-                  placeholder="Paste direct .mp4 or stream video URL..."
-                  value={inputUrl}
-                  onChange={(e) => setInputUrl(e.target.value)}
-                />
-                <button type="submit">Load Stream</button>
-              </form>
-            </div>
+            <CustomCinemaPlayer
+              src={customVideoUrl}
+              onApplyUrl={(url) => {
+                setCustomVideoUrl(url);
+                showToast("Loaded custom stream URL", "success");
+              }}
+            />
           )}
         </div>
 
