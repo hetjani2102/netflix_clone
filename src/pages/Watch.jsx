@@ -113,8 +113,8 @@ const SERVERS = [
   },
   {
     id: "custom",
-    shortName: "Custom URL",
-    tag: "MP4 / Stream",
+    shortName: "Custom URL (Ad-Free)",
+    tag: "HLS .m3u8 / MP4",
     isCustom: true,
   },
 ];
@@ -130,7 +130,10 @@ function Watch() {
 
   const [selectedServer, setSelectedServer] = useState("autoembed");
   const [reloadNonce, setReloadNonce] = useState(0);
-  const [popupShield, setPopupShield] = useState(false);
+  const [popupShield, setPopupShield] = useState(() => {
+    const saved = sessionStorage.getItem("movieshub_popup_shield");
+    return saved === null ? true : saved === "true";
+  });
   const [lightsOff, setLightsOff] = useState(false);
   const [dismissedNotice, setDismissedNotice] = useState(false);
 
@@ -295,6 +298,18 @@ function Watch() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const togglePopupShield = (nextValue) => {
+    const next = typeof nextValue === "boolean" ? nextValue : !popupShield;
+    setPopupShield(next);
+    sessionStorage.setItem("movieshub_popup_shield", String(next));
+    showToast(
+      next
+        ? "Popup Shield ON — blocking new ad tabs"
+        : "Popup Shield OFF for compatibility",
+      "info"
+    );
+  };
+
   const handleServerChange = (serverId) => {
     setSelectedServer(serverId);
     const srv = SERVERS.find((s) => s.id === serverId);
@@ -372,20 +387,11 @@ function Watch() {
             <button
               type="button"
               className={`watch_action_chip ${popupShield ? "active" : ""}`}
-              onClick={() => {
-                const next = !popupShield;
-                setPopupShield(next);
-                showToast(
-                  next
-                    ? "Popup Shield ON — blocks new ad tabs on click"
-                    : "Popup Shield OFF",
-                  "info"
-                );
-              }}
-              title="Optional strict iframe sandbox (keep OFF if a stream server fails to play)"
+              onClick={() => togglePopupShield()}
+              title="Strict iframe sandbox blocks new ad tabs (turn OFF if a stream server refuses to start)"
             >
               {popupShield ? <ShieldCheck size={15} /> : <ShieldOff size={15} />}
-              {popupShield ? "Strict Sandbox: ON" : "Strict Sandbox: OFF"}
+              {popupShield ? "Popup Shield: ON" : "Popup Shield: OFF"}
             </button>
           )}
 
@@ -523,6 +529,65 @@ function Watch() {
             />
           )}
         </div>
+
+        {activeServerObj.isEmbed && (
+          <div className={`watch_shield_bar ${popupShield && activeServerObj.sandboxSupported !== false ? "protected" : ""}`}>
+            <div className="watch_shield_text">
+              {activeServerObj.sandboxSupported === false ? (
+                <>
+                  <ShieldOff size={15} />
+                  <span>
+                    <strong>{activeServerObj.shortName}</strong> blocks iframe sandboxing, so external player popups cannot be blocked on this server.
+                  </span>
+                </>
+              ) : popupShield ? (
+                <>
+                  <ShieldCheck size={15} />
+                  <span>
+                    <strong>Popup Shield Active:</strong> Blocking new ad tabs. If this video refuses to load, turn Shield off or switch servers.
+                  </span>
+                </>
+              ) : (
+                <>
+                  <ShieldOff size={15} />
+                  <span>
+                    <strong>Popup Shield OFF:</strong> Turn Shield back ON to block new-tab ad popups on supported servers.
+                  </span>
+                </>
+              )}
+            </div>
+
+            <div className="watch_shield_actions">
+              {activeServerObj.sandboxSupported !== false ? (
+                <button
+                  type="button"
+                  className="watch_shield_btn"
+                  onClick={() => togglePopupShield()}
+                >
+                  {popupShield ? "Disable Shield" : "Enable Shield"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="watch_shield_btn"
+                  onClick={() => {
+                    setSelectedServer("autoembed");
+                    togglePopupShield(true);
+                  }}
+                >
+                  Use Shielded Server
+                </button>
+              )}
+              <button
+                type="button"
+                className="watch_shield_btn secondary"
+                onClick={tryNextServer}
+              >
+                Next Server →
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Server Switcher & Episode Controls Bar */}
         <div className="watch_server_bar">

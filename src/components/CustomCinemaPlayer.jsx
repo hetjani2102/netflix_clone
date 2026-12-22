@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import Hls from "hls.js";
 import {
   Play,
   Pause,
@@ -31,6 +32,7 @@ function formatTime(sec) {
 
 function CustomCinemaPlayer({ src, onApplyUrl }) {
   const videoRef = useRef(null);
+  const hlsRef = useRef(null);
   const containerRef = useRef(null);
   const fileInputRef = useRef(null);
 
@@ -47,7 +49,8 @@ function CustomCinemaPlayer({ src, onApplyUrl }) {
   const [settingsSubmenu, setSettingsSubmenu] = useState("main"); // main | quality | speed | picture | audio
   const [captionsTab, setCaptionsTab] = useState("subtitles"); // subtitles | style
 
-  const [quality, setQuality] = useState("1080p");
+  const [quality, setQuality] = useState("Auto");
+  const [hlsLevels, setHlsLevels] = useState([]); // [{ index, label }]
   const [speed, setSpeed] = useState(1);
   const [pictureMode, setPictureMode] = useState("Original");
   const [audioBoost, setAudioBoost] = useState(false);
@@ -56,6 +59,55 @@ function CustomCinemaPlayer({ src, onApplyUrl }) {
   const [subtitleLabel, setSubtitleLabel] = useState("Off");
   const [captionsEnabled, setCaptionsEnabled] = useState(false);
   const [captionSize, setCaptionSize] = useState("Medium");
+
+  // Attach HLS.js for .m3u8 streams or native src for .mp4 / Safari HLS
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !src) return;
+
+    if (hlsRef.current) {
+      hlsRef.current.destroy();
+      hlsRef.current = null;
+    }
+    setHlsLevels([]);
+    setQuality("Auto");
+
+    const isHls = /\.m3u8(\?|$)/i.test(src);
+
+    if (isHls && Hls.isSupported()) {
+      const hls = new Hls({ enableWorker: true });
+      hlsRef.current = hls;
+      hls.loadSource(src);
+      hls.attachMedia(video);
+
+      hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+        const levels = (data?.levels || [])
+          .map((lvl, idx) => ({
+            index: idx,
+            label: lvl.height ? `${lvl.height}p` : `Level ${idx + 1}`,
+          }))
+          .filter((item, idx, arr) => arr.findIndex((x) => x.label === item.label) === idx);
+        setHlsLevels(levels);
+        video.play().catch(() => {});
+      });
+
+      hls.on(Hls.Events.ERROR, (_, data) => {
+        if (data?.fatal) {
+          showToast("Stream error — verify the .m3u8 URL allows playback", "error");
+        }
+      });
+
+      return () => {
+        hls.destroy();
+        if (hlsRef.current === hls) hlsRef.current = null;
+      };
+    }
+
+    video.src = src;
+    video.load();
+    video.play().catch(() => {});
+    return undefined;
+  }, [src]);
 
   useEffect(() => {
     return () => {
@@ -157,8 +209,6 @@ function CustomCinemaPlayer({ src, onApplyUrl }) {
       <div className={`cinema_video_stage caption_size_${captionSize.toLowerCase()}`}>
         <video
           ref={videoRef}
-          src={src}
-          autoPlay
           playsInline
           onClick={togglePlay}
           onPlay={() => setIsPlaying(true)}
@@ -251,20 +301,52 @@ function CustomCinemaPlayer({ src, onApplyUrl }) {
 
             {settingsSubmenu === "quality" && (
               <div className="cinema_popup_list">
-                {["Auto (1080p)", "1080p", "720p", "480p"].map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    className={`cinema_popup_option ${quality === q ? "active" : ""}`}
-                    onClick={() => {
-                      setQuality(q);
-                      setSettingsSubmenu("main");
-                    }}
-                  >
-                    <span>{q}</span>
-                    {quality === q && <Check size={15} />}
-                  </button>
-                ))}
+                {hlsLevels.length > 0 ? (
+                  <>
+                    <button
+                      type="button"
+                      className={`cinema_popup_option ${quality === "Auto" ? "active" : ""}`}
+                      onClick={() => {
+                        if (hlsRef.current) hlsRef.current.currentLevel = -1;
+                        setQuality("Auto");
+                        setSettingsSubmenu("main");
+                      }}
+                    >
+                      <span>Auto (Adaptive)</span>
+                      {quality === "Auto" && <Check size={15} />}
+                    </button>
+                    {hlsLevels.map((lvl) => (
+                      <button
+                        key={lvl.index}
+                        type="button"
+                        className={`cinema_popup_option ${quality === lvl.label ? "active" : ""}`}
+                        onClick={() => {
+                          if (hlsRef.current) hlsRef.current.currentLevel = lvl.index;
+                          setQuality(lvl.label);
+                          setSettingsSubmenu("main");
+                        }}
+                      >
+                        <span>{lvl.label}</span>
+                        {quality === lvl.label && <Check size={15} />}
+                      </button>
+                    ))}
+                  </>
+                ) : (
+                  ["Auto (1080p)", "1080p", "720p", "480p"].map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      className={`cinema_popup_option ${quality === q ? "active" : ""}`}
+                      onClick={() => {
+                        setQuality(q);
+                        setSettingsSubmenu("main");
+                      }}
+                    >
+                      <span>{q}</span>
+                      {quality === q && <Check size={15} />}
+                    </button>
+                  ))
+                )}
               </div>
             )}
 
@@ -471,7 +553,7 @@ function CustomCinemaPlayer({ src, onApplyUrl }) {
       <form className="custom_url_bar" onSubmit={handleUrlSubmit}>
         <input
           type="url"
-          placeholder="Paste direct .mp4 or stream video URL..."
+          placeholder="Paste direct .m3u8 (HLS) or .mp4 stream URL (ad-free)..."
           value={inputUrl}
           onChange={(e) => setInputUrl(e.target.value)}
         />
