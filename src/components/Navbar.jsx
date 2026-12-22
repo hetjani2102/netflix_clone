@@ -188,7 +188,7 @@ function Navbar() {
                 setTimeout(() => {
                   setSuggestionsOpen(false);
                   if (!searchQuery) setSearchOpen(false);
-                }, 150);
+                }, 260);
               }}
             />
           </form>

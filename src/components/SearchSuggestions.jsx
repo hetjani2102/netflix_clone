@@ -89,10 +89,10 @@ export default function SearchSuggestions({
                   key={`${item.media_type}-${item.id}`}
                   type="button"
                   className="search_suggest_item"
-                  onMouseDown={(e) => {
+                  onPointerDown={(e) => {
                     e.preventDefault();
-                    onSelectItem(item);
                   }}
+                  onClick={() => onSelectItem(item)}
                 >
                   <img
                     src={`https://image.tmdb.org/t/p/w92${thumb}`}
@@ -123,10 +123,10 @@ export default function SearchSuggestions({
           <button
             type="button"
             className="search_suggest_footer"
-            onMouseDown={(e) => {
+            onPointerDown={(e) => {
               e.preventDefault();
-              onViewAll();
             }}
+            onClick={() => onViewAll()}
           >
             <span>See all results for &ldquo;{trimmed}&rdquo;</span>
             <ArrowRight size={14} />

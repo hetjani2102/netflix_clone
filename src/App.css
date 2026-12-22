@@ -3986,6 +3986,7 @@ button {
   }
 
   .watch_topbar {
+    margin-top: 64px;
     padding: 10px 14px;
     gap: 10px;
   }
@@ -4570,17 +4571,22 @@ button {
 }
 
 .watch_topbar {
+  margin-top: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 4%;
-  background: rgba(15, 19, 29, 0.9);
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 14px 4%;
+  background: rgba(8, 10, 15, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   position: sticky;
   top: 0;
   z-index: 60;
   backdrop-filter: blur(16px);
+}
+
+.watch_theater_page.lights_off .watch_topbar {
+  margin-top: 0;
 }
 
 .watch_topbar_left {
@@ -5070,6 +5076,14 @@ button {
   }
   .watch_topbar {
     flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .watch_topbar {
+    margin-top: 64px;
+    padding: 10px 14px;
+    gap: 10px;
   }
 }
 
