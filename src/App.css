@@ -248,7 +248,23 @@ button {
   padding-left: 8px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1180px) {
+  .navbar_left {
+    gap: 18px;
+  }
+
+  .nav_item,
+  .nav_categories_btn {
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+
+  .ott_search_container.always_visible .search_input {
+    width: 150px;
+  }
+}
+
+@media (max-width: 960px) {
   .ott_search_container.always_visible {
     background: transparent;
     border-color: transparent;
@@ -268,7 +284,7 @@ button {
   }
 
   .ott_search_container.always_visible.open .search_input {
-    width: 170px;
+    width: min(175px, 42vw);
     opacity: 1;
     padding-left: 6px;
   }
@@ -1157,36 +1173,68 @@ button {
   color: var(--text-muted);
 }
 
+/* Mobile Hamburger Trigger */
+.mobile_hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.mobile_hamburger:hover {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.mobile_hamburger .bar {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: #f8fafc;
+}
+
 /* Mobile Drawer Category Links */
 .mobile_categories_group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 14px 0 6px;
   border-top: 1px solid var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
-  margin: 10px 0;
+  margin-top: 6px;
 }
 
 .mobile_cat_title {
+  grid-column: 1 / -1;
   font-size: 11px;
   font-weight: 800;
-  color: var(--accent-cyan);
+  color: var(--accent-gold);
   text-transform: uppercase;
   letter-spacing: 1px;
-  padding-left: 8px;
+  padding-bottom: 4px;
 }
 
 .mobile_cat_link {
   font-size: 13px;
-  color: var(--text-secondary);
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  transition: background 0.2s ease;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 8px 10px;
+  border-radius: 8px;
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .mobile_cat_link:hover {
-  background: var(--bg-elevated);
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.4);
   color: #fff;
 }
 
@@ -2578,7 +2626,7 @@ button {
 /* Trailers & Clips Tab */
 .trailers_grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 20px;
 }
 
@@ -3128,6 +3176,7 @@ button {
 
 .details_genre_tags {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 20px;
 }
@@ -3195,7 +3244,7 @@ button {
 
 .details_trailers_grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 20px;
 }
 
@@ -3203,6 +3252,14 @@ button {
   background: var(--bg-card);
   padding: 12px;
   border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.trailer_embed_box iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border-radius: 6px;
 }
 
 .trailer_clip_title {
@@ -3531,7 +3588,7 @@ button {
    MOBILE & RESPONSIVE BREAKPOINTS
    ========================================================================== */
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .ott_nav_links {
     display: none;
   }
@@ -3545,44 +3602,41 @@ button {
     top: 72px;
     left: 0;
     right: 0;
-    background: rgba(13, 16, 23, 0.98);
-    backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--border-subtle);
-    padding: 20px;
+    max-height: calc(100vh - 72px);
+    overflow-y: auto;
+    background: rgba(11, 14, 22, 0.98);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.85);
+    padding: 18px 4% 24px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 10px;
     z-index: 999;
   }
 
-  .mobile_nav_drawer a {
+  .mobile_nav_drawer > a {
     font-size: 15px;
     font-weight: 600;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: #e2e8f0;
   }
 
-  .mobile_link_btn {
-    font-size: 15px;
-    font-weight: 600;
-    text-align: left;
-    color: var(--text-secondary);
-  }
-
-  .mobile_logout {
-    color: #ef4444;
-    font-size: 15px;
-    font-weight: 600;
-    text-align: left;
-    margin-top: 10px;
+  .mobile_nav_drawer > a.active {
+    background: rgba(245, 158, 11, 0.14);
+    color: #fbbf24;
   }
 
   .stream_hero_banner {
-    margin: 64px 0 0;
+    margin: 72px 0 0;
     width: 100%;
     height: auto;
-    min-height: 440px;
+    min-height: 460px;
     border-radius: 0;
     border: none;
-    padding: 28px 4% 84px;
+    padding: 32px 4% 96px;
   }
 
   .banner_spotlight_dock {
@@ -3597,7 +3651,16 @@ button {
   }
 
   .ott_rows_container {
-    margin-top: 8px;
+    margin-top: 12px;
+    gap: 28px;
+  }
+
+  .row_arrow {
+    display: none;
+  }
+
+  .row_explore_link {
+    opacity: 1;
   }
 
   .banner_description {
@@ -3617,13 +3680,211 @@ button {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
+  .ott_navbar {
+    height: 64px;
+    padding: 0 14px;
+  }
+
+  .ott_logo {
+    font-size: 18px;
+    gap: 4px;
+  }
+
+  .logo_tag {
+    font-size: 9px;
+    padding: 2px 5px;
+  }
+
+  .navbar_right {
+    gap: 8px;
+  }
+
+  .mobile_nav_drawer {
+    top: 64px;
+    max-height: calc(100vh - 64px);
+    padding: 16px 14px 24px;
+  }
+
+  .search_suggest_dropdown.align_right {
+    position: fixed;
+    top: 68px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .search_suggest_dropdown {
+    min-width: 0;
+  }
+
+  .stream_hero_banner {
+    margin-top: 64px;
+    min-height: 410px;
+    padding: 24px 16px 76px;
+  }
+
+  .stream_banner_vignette {
+    background:
+      linear-gradient(to top, #080a0f 0%, rgba(8, 10, 15, 0.9) 52%, rgba(8, 10, 15, 0.35) 100%);
+  }
+
   .stream_banner_content {
-    margin-top: 12px;
+    margin-top: 8px;
+  }
+
+  .banner_title {
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+
+  .banner_description {
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .banner_btn_group {
     flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .banner_btn_play_primary,
+  .banner_btn_glass_info {
+    padding: 10px 18px;
+    font-size: 13.5px;
+  }
+
+  .row_slider {
+    gap: 10px;
+    padding: 14px 0 24px;
+  }
+
+  .row_slider .cinema_card {
+    flex: 0 0 138px;
+    width: 138px;
+  }
+
+  .row_slider .cinema_card.card_large {
+    flex: 0 0 156px;
+    width: 156px;
+  }
+
+  .row_slider .cinema_card.card_landscape {
+    flex: 0 0 225px;
+    width: 225px;
+  }
+
+  .ott_category_page,
+  .ott_popular_page,
+  .ott_search_page,
+  .ott_watchlist_page,
+  .ott_details_page {
+    padding-top: 64px;
+  }
+
+  .category_title_group h1,
+  .popular_page_header h1,
+  .watchlist_title_group h1 {
+    font-size: 24px;
+  }
+
+  .details_hero_banner {
+    min-height: auto;
+  }
+
+  .details_hero_overlay {
+    padding: 28px 16px 32px;
+  }
+
+  .details_title {
+    font-size: 28px;
+  }
+
+  .details_actions_row {
+    flex-wrap: wrap;
+  }
+
+  .details_similar_grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+
+  .ott_episode_item {
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .ep_number {
+    width: 20px;
+    font-size: 15px;
+  }
+
+  .ep_thumb_box {
+    width: 108px;
+    height: 62px;
+  }
+
+  .watch_topbar {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .watch_title_meta h1 {
+    font-size: 15px;
+  }
+
+  .watch_topbar_actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .watch_server_bar {
+    padding: 12px 14px;
+  }
+
+  .watch_episodes_grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+
+  .landing_header {
+    padding: 18px 16px;
+  }
+
+  .landing_main {
+    padding: 28px 16px 20px;
+    gap: 36px;
+  }
+
+  .landing_search_form {
+    padding: 4px 4px 4px 14px;
+    gap: 6px;
+  }
+
+  .landing_search_form input {
+    font-size: 14px;
+  }
+
+  .landing_search_btn {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .landing_watch_here_btn {
+    padding: 13px 28px;
+    font-size: 15px;
+  }
+
+  .toast_container {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
   }
 
   .ott_modal_content {
