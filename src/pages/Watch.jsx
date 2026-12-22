@@ -51,41 +51,30 @@ const SERVERS = [
         : `https://vidlink.pro/movie/${id}?primaryColor=f59e0b`,
   },
   {
-    id: "autoembed",
-    shortName: "Server 2: AutoEmbed",
-    tag: "HD / CAM",
+    id: "vidfast",
+    shortName: "Server 2: VidFast Pro",
+    tag: "HD • Fast",
     isEmbed: true,
-    sandboxSupported: true,
+    sandboxSupported: false,
     getUrl: (id, type, s, e) =>
       type === "tv"
-        ? `https://autoembed.co/tv/tmdb/${id}-${s}-${e}`
-        : `https://autoembed.co/movie/tmdb/${id}`,
+        ? `https://vidfast.pro/tv/${id}/${s}/${e}?theme=f59e0b`
+        : `https://vidfast.pro/movie/${id}?theme=f59e0b`,
   },
   {
-    id: "vidsrc-cc",
-    shortName: "Server 3: VidSrc CC",
+    id: "vidsrc-me",
+    shortName: "Server 3: VidSrc ME",
     tag: "HD • CC",
     isEmbed: true,
-    sandboxSupported: true,
+    sandboxSupported: false,
     getUrl: (id, type, s, e) =>
       type === "tv"
-        ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}`
-        : `https://vidsrc.cc/v2/embed/movie/${id}`,
-  },
-  {
-    id: "vidsrc-xyz",
-    shortName: "Server 4: VidSrc XYZ",
-    tag: "HD • CC",
-    isEmbed: true,
-    sandboxSupported: true,
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://vidsrc.xyz/embed/tv?tmdb=${id}&season=${s}&episode=${e}`
-        : `https://vidsrc.xyz/embed/movie?tmdb=${id}`,
+        ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}&ds_lang=en`
+        : `https://vidsrc.me/embed/movie?tmdb=${id}&ds_lang=en`,
   },
   {
     id: "2embed",
-    shortName: "Server 5: 2Embed",
+    shortName: "Server 4: 2Embed",
     tag: "Multi-Host",
     isEmbed: true,
     sandboxSupported: false,
@@ -93,17 +82,6 @@ const SERVERS = [
       type === "tv"
         ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`
         : `https://www.2embed.cc/embed/${id}`,
-  },
-  {
-    id: "vidsrc-su",
-    shortName: "Server 6: VidSrc SU",
-    tag: "Backup",
-    isEmbed: true,
-    sandboxSupported: true,
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://vidsrc.su/embed/tv/${id}/${s}/${e}`
-        : `https://vidsrc.su/embed/movie/${id}`,
   },
   {
     id: "official",
@@ -463,7 +441,7 @@ function Watch() {
               allowFullScreen
               webkitallowfullscreen="true"
               mozallowfullscreen="true"
-              referrerPolicy="no-referrer"
+              referrerPolicy="strict-origin-when-cross-origin"
               sandbox={
                 popupShield && activeServerObj.sandboxSupported !== false
                   ? "allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock"
@@ -633,7 +611,7 @@ function Watch() {
 
         <p className="watch_subtitle_hint">
           <Captions size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
-          If a movie/series doesn&apos;t start on Server 1, click <strong>Next Server →</strong>. For subtitles, try <strong>Server 2 (VidSrc Subtitles)</strong> or <strong>Server 3 (2Embed)</strong>, or download an <code>.srt</code> file.
+          If a movie/series doesn&apos;t start on Server 1, click <strong>Next Server →</strong>. For subtitles, try <strong>Server 1 (VidLink HD)</strong>, <strong>Server 3 (VidSrc ME)</strong>, or <strong>Server 4 (2Embed)</strong>, or download an <code>.srt</code> file.
         </p>
       </div>
 
