@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search as SearchIcon, X, Sparkles, Film } from "lucide-react";
 import Navbar from "../components/Navbar";
+import CinemaLoader from "../components/Loader";
 import MovieCard from "../components/MovieCard";
 import Footer from "../components/Footer";
 import ToastContainer from "../components/Toast";
@@ -135,10 +136,7 @@ function Search() {
       {/* Results or Suggestions */}
       <div className="search_content_area">
         {loading && (
-          <div className="search_loading_state">
-            <div className="ott_spinner" />
-            <p>Searching MoviesHub catalog...</p>
-          </div>
+          <CinemaLoader message="Searching MoviesHub catalog..." />
         )}
 
         {!loading && query && displayedResults.length === 0 && (

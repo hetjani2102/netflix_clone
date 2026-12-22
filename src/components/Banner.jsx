@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import api from "../services/api";
 import requests from "../services/requests";
+import { getMediaQuality } from "../utils/quality";
 import { addToWatchlist, removeFromWatchlist, isInWatchlist } from "../services/storage";
 import { showToast } from "./Toast";
 
@@ -79,6 +80,9 @@ function Banner({ isPaused = false }) {
   };
 
   const ratingScore = movie?.vote_average ? movie.vote_average.toFixed(1) : "8.2";
+  const quality = getMediaQuality(movie);
+  const slideNumber = String(activeIndex + 1).padStart(2, "0");
+  const slideTotal = String(slides.length).padStart(2, "0");
 
   return (
     <header
@@ -109,7 +113,9 @@ function Banner({ isPaused = false }) {
             <Star size={14} fill="currentColor" /> {ratingScore} TMDB
           </span>
           <span className="meta_pill">16+</span>
-          <span className="meta_pill">HD / 4K</span>
+          <span className={`meta_pill ${quality.isCam ? "meta_pill_cam" : ""}`}>
+            {quality.label}
+          </span>
           <span className="release_year">
             {(movie?.release_date || movie?.first_air_date || "").slice(0, 4)}
           </span>
@@ -151,38 +157,65 @@ function Banner({ isPaused = false }) {
         <span className="banner_cert_tag">U/A 16+</span>
       </div>
 
-      {/* Spotlight Carousel Controls */}
+      {/* Interactive Spotlight Thumbnail Switcher + Counter */}
       {slides.length > 1 && (
-        <div className="banner_carousel_controls">
-          <button
-            type="button"
-            className="banner_slide_btn"
-            onClick={() => goToSlide(activeIndex - 1)}
-            aria-label="Previous spotlight"
-          >
-            <ChevronLeft size={16} />
-          </button>
-
-          <div className="banner_slide_dots">
+        <div className="banner_spotlight_dock">
+          <div className="banner_thumb_strip">
             {slides.map((s, idx) => (
               <button
                 key={s.id}
                 type="button"
-                className={`banner_dot ${idx === activeIndex ? "active" : ""}`}
+                className={`banner_thumb_card ${idx === activeIndex ? "active" : ""}`}
                 onClick={() => goToSlide(idx)}
-                aria-label={`Spotlight ${idx + 1}`}
-              />
+                title={s.title || s.name}
+                aria-label={`Spotlight ${idx + 1}: ${s.title || s.name}`}
+              >
+                <img
+                  src={`https://image.tmdb.org/t/p/w300${s.backdrop_path}`}
+                  alt={s.title || s.name}
+                />
+                <span className="banner_thumb_idx">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+              </button>
             ))}
           </div>
 
-          <button
-            type="button"
-            className="banner_slide_btn"
-            onClick={() => goToSlide(activeIndex + 1)}
-            aria-label="Next spotlight"
-          >
-            <ChevronRight size={16} />
-          </button>
+          <div className="banner_carousel_controls">
+            <span className="banner_slide_counter">
+              {slideNumber} <span className="counter_sep">/</span> {slideTotal}
+            </span>
+
+            <button
+              type="button"
+              className="banner_slide_btn"
+              onClick={() => goToSlide(activeIndex - 1)}
+              aria-label="Previous spotlight"
+            >
+              <ChevronLeft size={16} />
+            </button>
+
+            <div className="banner_slide_dots">
+              {slides.map((s, idx) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`banner_dot ${idx === activeIndex ? "active" : ""}`}
+                  onClick={() => goToSlide(idx)}
+                  aria-label={`Spotlight ${idx + 1}`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className="banner_slide_btn"
+              onClick={() => goToSlide(activeIndex + 1)}
+              aria-label="Next spotlight"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
         </div>
       )}
     </header>

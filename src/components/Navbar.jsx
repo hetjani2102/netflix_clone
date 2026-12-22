@@ -141,38 +141,37 @@ function Navbar() {
       <div className="navbar_right">
         {/* Search Bar with Live Suggestions */}
         <div
-          className={`ott_search_container ${searchOpen ? "open" : ""}`}
+          className={`ott_search_container always_visible ${searchOpen ? "open" : ""}`}
           ref={searchContainerRef}
         >
           <button
             type="button"
             className="search_toggle_btn"
             onClick={() => {
-              const nextOpen = !searchOpen;
-              setSearchOpen(nextOpen);
-              if (nextOpen) {
-                setSuggestionsOpen(true);
-                setTimeout(() => searchInputRef.current?.focus(), 150);
-              } else {
-                setSuggestionsOpen(false);
-              }
+              setSearchOpen(true);
+              setSuggestionsOpen(true);
+              setTimeout(() => searchInputRef.current?.focus(), 100);
             }}
             aria-label="Search"
           >
-            <Search size={19} />
+            <Search size={18} />
           </button>
           <form onSubmit={handleSearchSubmit}>
             <input
               ref={searchInputRef}
               type="text"
               className="search_input"
-              placeholder="Titles, movies, series..."
+              placeholder="Search movies, series..."
               value={searchQuery}
               autoComplete="off"
               spellCheck={false}
-              onFocus={() => setSuggestionsOpen(true)}
+              onFocus={() => {
+                setSearchOpen(true);
+                setSuggestionsOpen(true);
+              }}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
+                setSearchOpen(true);
                 setSuggestionsOpen(true);
               }}
               onKeyDown={(e) => {
@@ -190,23 +189,21 @@ function Navbar() {
             />
           </form>
 
-          {searchOpen && (
-            <SearchSuggestions
-              query={searchQuery}
-              isOpen={suggestionsOpen}
-              align="right"
-              onSelectItem={(item) => {
-                setSuggestionsOpen(false);
-                setSearchOpen(false);
-                navigate(`/movie/${item.id}/${item.media_type}`);
-              }}
-              onViewAll={() => {
-                setSuggestionsOpen(false);
-                setSearchOpen(false);
-                navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
-              }}
-            />
-          )}
+          <SearchSuggestions
+            query={searchQuery}
+            isOpen={suggestionsOpen}
+            align="right"
+            onSelectItem={(item) => {
+              setSuggestionsOpen(false);
+              setSearchOpen(false);
+              navigate(`/movie/${item.id}/${item.media_type}`);
+            }}
+            onViewAll={() => {
+              setSuggestionsOpen(false);
+              setSearchOpen(false);
+              navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+            }}
+          />
         </div>
 
         {/* Mobile Hamburger */}

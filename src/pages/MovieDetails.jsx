@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Play, Plus, Check, ThumbsUp, Star, Clock, Calendar, ArrowLeft } from "lucide-react";
 import YouTube from "react-youtube";
 import Navbar from "../components/Navbar";
+import CinemaLoader from "../components/Loader";
 import Footer from "../components/Footer";
 import ToastContainer, { showToast } from "../components/Toast";
 import api from "../services/api";
@@ -104,9 +105,9 @@ function MovieDetails() {
 
   if (loading || !movie) {
     return (
-      <div className="ott_loading_screen">
-        <div className="ott_spinner" />
-        <p>Loading title details...</p>
+      <div className="ott_details_page">
+        <Navbar />
+        <CinemaLoader message="Loading title details..." fullScreen={true} />
       </div>
     );
   }

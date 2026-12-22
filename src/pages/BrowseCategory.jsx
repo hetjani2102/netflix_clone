@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import CinemaLoader from "../components/Loader";
 import MovieCard from "../components/MovieCard";
 import Footer from "../components/Footer";
 import ToastContainer from "../components/Toast";
@@ -133,10 +134,7 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
       {/* Content Grid */}
       <div className="category_grid_section">
         {loading ? (
-          <div className="category_loading">
-            <div className="ott_spinner" />
-            <p>Loading {pageTitle}...</p>
-          </div>
+          <CinemaLoader message={`Loading ${pageTitle}...`} />
         ) : (
           <>
             <div className="category_media_grid">

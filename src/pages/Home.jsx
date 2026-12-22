@@ -7,8 +7,21 @@ import ToastContainer from "../components/Toast";
 import requests from "../services/requests";
 import { getContinueWatching } from "../services/storage";
 
+const HOME_QUICK_FILTERS = [
+  { id: "trending", label: "All Trending", fetchUrl: requests.fetchTrending, explorePath: "/popular" },
+  { id: "movies", label: "Movies", fetchUrl: requests.fetchPopular, explorePath: "/movies" },
+  { id: "tv", label: "TV Series", fetchUrl: requests.fetchPopularTV, explorePath: "/tv" },
+  { id: "action", label: "Action", fetchUrl: requests.fetchActionMovies, explorePath: "/movies?genre=28" },
+  { id: "scifi", label: "Sci-Fi", fetchUrl: requests.fetchSciFiMovies, explorePath: "/movies?genre=878" },
+  { id: "drama", label: "Drama", fetchUrl: requests.fetchDramaTV, explorePath: "/tv?genre=18" },
+  { id: "comedy", label: "Comedy", fetchUrl: requests.fetchComedyMovies, explorePath: "/movies?genre=35" },
+  { id: "thriller", label: "Thriller", fetchUrl: requests.fetchThrillerMovies, explorePath: "/movies?genre=53" },
+  { id: "horror", label: "Horror", fetchUrl: requests.fetchHorrorMovies, explorePath: "/movies?genre=27" },
+];
+
 function Home() {
   const [continueWatchingList, setContinueWatchingList] = useState([]);
+  const [activeFilterId, setActiveFilterId] = useState("trending");
 
   useEffect(() => {
     setContinueWatchingList(getContinueWatching());
@@ -21,6 +34,9 @@ function Home() {
     };
   }, []);
 
+  const activeFilter =
+    HOME_QUICK_FILTERS.find((f) => f.id === activeFilterId) || HOME_QUICK_FILTERS[0];
+
   return (
     <div className="ott_home_page">
       <Navbar />
@@ -29,6 +45,32 @@ function Home() {
       <Banner />
 
       <div className="ott_rows_container">
+        {/* Quick Channel & Genre Filter Bar */}
+        <section className="home_filter_section" aria-label="Quick genre filter">
+          <div className="home_quick_filters">
+            {HOME_QUICK_FILTERS.map((filter) => (
+              <button
+                key={filter.id}
+                type="button"
+                className={`home_filter_chip ${activeFilterId === filter.id ? "active" : ""}`}
+                onClick={() => setActiveFilterId(filter.id)}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+
+          <Row
+            title={
+              activeFilter.id === "trending"
+                ? "Premieres & Trending Now"
+                : `${activeFilter.label} Picks`
+            }
+            fetchUrl={activeFilter.fetchUrl}
+            explorePath={activeFilter.explorePath}
+            isLarge={true}
+          />
+        </section>
         {/* Continue Watching for Active User */}
         {continueWatchingList.length > 0 && (
           <Row
@@ -53,13 +95,6 @@ function Home() {
           fetchUrl={requests.fetchTrendingTV}
           explorePath="/tv"
           isTop10={true}
-        />
-
-        <Row
-          title="Premieres & Trending Now"
-          fetchUrl={requests.fetchTrending}
-          explorePath="/popular"
-          isLarge={true}
         />
 
         <Row
