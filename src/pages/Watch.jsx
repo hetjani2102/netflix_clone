@@ -130,15 +130,7 @@ function Watch() {
 
   const [selectedServer, setSelectedServer] = useState("vidlink");
   const [reloadNonce, setReloadNonce] = useState(0);
-  const [popupShield, setPopupShield] = useState(() => {
-    const saved = sessionStorage.getItem("movieshub_popup_shield");
-    if (saved !== null) return saved === "true";
-    // Keep Popup Shield OFF by default on mobile/tablet touch devices so embed players never fail sandbox checks
-    if (typeof window !== "undefined" && window.matchMedia("(max-width: 960px), (pointer: coarse)").matches) {
-      return false;
-    }
-    return true;
-  });
+  const [popupShield, setPopupShield] = useState(false);
   const [lightsOff, setLightsOff] = useState(false);
   const [dismissedNotice, setDismissedNotice] = useState(false);
 
@@ -306,11 +298,10 @@ function Watch() {
   const togglePopupShield = (nextValue) => {
     const next = typeof nextValue === "boolean" ? nextValue : !popupShield;
     setPopupShield(next);
-    sessionStorage.setItem("movieshub_popup_shield", String(next));
     showToast(
       next
-        ? "Popup Shield ON — blocking new ad tabs"
-        : "Popup Shield OFF for compatibility",
+        ? "Strict Sandbox ON — disable if player shows a sandbox error"
+        : "Strict Sandbox OFF",
       "info"
     );
   };
@@ -393,10 +384,10 @@ function Watch() {
               type="button"
               className={`watch_action_chip ${popupShield ? "active" : ""}`}
               onClick={() => togglePopupShield()}
-              title="Strict iframe sandbox blocks new ad tabs (turn OFF if a stream server refuses to start)"
+              title="Optional strict iframe sandbox (keep OFF if embed host blocks sandbox)"
             >
               {popupShield ? <ShieldCheck size={15} /> : <ShieldOff size={15} />}
-              {popupShield ? "Popup Shield: ON" : "Popup Shield: OFF"}
+              {popupShield ? "Strict Sandbox: ON" : "Strict Sandbox: OFF"}
             </button>
           )}
 
@@ -537,54 +528,23 @@ function Watch() {
           )}
         </div>
 
-        {activeServerObj.isEmbed && (
-          <div className={`watch_shield_bar ${popupShield && activeServerObj.sandboxSupported !== false ? "protected" : ""}`}>
+        {activeServerObj.isEmbed && popupShield && activeServerObj.sandboxSupported !== false && (
+          <div className="watch_shield_bar protected">
             <div className="watch_shield_text">
-              {activeServerObj.sandboxSupported === false ? (
-                <>
-                  <ShieldOff size={15} />
-                  <span>
-                    <strong>{activeServerObj.shortName}</strong> blocks iframe sandboxing, so external player popups cannot be blocked on this server.
-                  </span>
-                </>
-              ) : popupShield ? (
-                <>
-                  <ShieldCheck size={15} />
-                  <span>
-                    <strong>Popup Shield Active:</strong> Blocking new ad tabs. If this video refuses to load, turn Shield off or switch servers.
-                  </span>
-                </>
-              ) : (
-                <>
-                  <ShieldOff size={15} />
-                  <span>
-                    <strong>Popup Shield OFF:</strong> Turn Shield back ON to block new-tab ad popups on supported servers.
-                  </span>
-                </>
-              )}
+              <ShieldCheck size={15} />
+              <span>
+                <strong>Strict Sandbox Active:</strong> If this server shows &ldquo;can&apos;t be embedded in a sandboxed frame&rdquo;, turn Sandbox off.
+              </span>
             </div>
 
             <div className="watch_shield_actions">
-              {activeServerObj.sandboxSupported !== false ? (
-                <button
-                  type="button"
-                  className="watch_shield_btn"
-                  onClick={() => togglePopupShield()}
-                >
-                  {popupShield ? "Disable Shield" : "Enable Shield"}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="watch_shield_btn"
-                  onClick={() => {
-                    setSelectedServer("vidsrc-cc");
-                    togglePopupShield(true);
-                  }}
-                >
-                  Use Shielded Server
-                </button>
-              )}
+              <button
+                type="button"
+                className="watch_shield_btn"
+                onClick={() => togglePopupShield(false)}
+              >
+                Disable Sandbox
+              </button>
               <button
                 type="button"
                 className="watch_shield_btn secondary"
