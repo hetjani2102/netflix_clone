@@ -121,9 +121,10 @@ function MovieCard({
           </span>
         )}
 
-        {/* Continue Watching: Explicit Remove Button */}
+        {/* Continue Watching: Always-accessible Remove button (always visible on mobile/tablet) */}
         {hasDismiss && (
           <button
+            type="button"
             className="card_dismiss_btn"
             onClick={handleRemoveFromContinue}
             title="Remove from Continue Watching"
@@ -202,6 +203,16 @@ function MovieCard({
             </span>
           )}
         </div>
+
+        {hasDismiss && (
+          <button
+            type="button"
+            className="card_mobile_remove_btn"
+            onClick={handleRemoveFromContinue}
+          >
+            <X size={12} /> Remove from Continue
+          </button>
+        )}
       </div>
     </div>
   );

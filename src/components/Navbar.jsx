@@ -12,6 +12,9 @@ import {
   Smile,
   Flame,
   Heart,
+  Home as HomeIcon,
+  Tv,
+  Bookmark,
 } from "lucide-react";
 import SearchSuggestions from "./SearchSuggestions";
 
@@ -71,7 +74,8 @@ function Navbar() {
   };
 
   return (
-    <nav className={`ott_navbar ${isScrolled ? "scrolled" : ""}`}>
+    <>
+      <nav className={`ott_navbar ${isScrolled ? "scrolled" : ""}`}>
       <div className="navbar_left">
         <Link to="/home" className="ott_logo">
           <span className="logo_accent">MOVIES</span>HUB
@@ -244,6 +248,31 @@ function Navbar() {
         </div>
       )}
     </nav>
+
+      {/* Mobile Bottom Tab Navigation (sibling of nav so backdrop-filter does not trap fixed bottom) */}
+      <div className="mobile_bottom_nav" role="navigation" aria-label="Mobile navigation">
+        <NavLink to="/home" className={({ isActive }) => `mobile_tab_item ${isActive ? "active" : ""}`}>
+          <HomeIcon size={19} />
+          <span>Home</span>
+        </NavLink>
+        <NavLink to="/movies" className={({ isActive }) => `mobile_tab_item ${isActive ? "active" : ""}`}>
+          <Film size={19} />
+          <span>Movies</span>
+        </NavLink>
+        <NavLink to="/tv" className={({ isActive }) => `mobile_tab_item ${isActive ? "active" : ""}`}>
+          <Tv size={19} />
+          <span>TV</span>
+        </NavLink>
+        <NavLink to="/search" className={({ isActive }) => `mobile_tab_item ${isActive ? "active" : ""}`}>
+          <Search size={19} />
+          <span>Search</span>
+        </NavLink>
+        <NavLink to="/watchlist" className={({ isActive }) => `mobile_tab_item ${isActive ? "active" : ""}`}>
+          <Bookmark size={19} />
+          <span>My List</span>
+        </NavLink>
+      </div>
+    </>
   );
 }
 
