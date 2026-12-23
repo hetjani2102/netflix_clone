@@ -21,6 +21,7 @@ import {
   Captions,
   ShieldCheck,
   ShieldOff,
+  RotateCw as RotateIcon,
 } from "lucide-react";
 import YouTube from "react-youtube";
 import Navbar from "../components/Navbar";
@@ -41,11 +42,19 @@ import {
   isLiked,
 } from "../services/storage";
 
+const AUDIO_PREFS = [
+  { code: "auto", label: "Auto / Original", subLang: "all" },
+  { code: "hi", label: "Hindi", subLang: "hin" },
+  { code: "en", label: "English", subLang: "eng" },
+  { code: "ta", label: "Tamil", subLang: "tam" },
+  { code: "te", label: "Telugu", subLang: "tel" },
+];
+
 const SERVERS = [
   {
     id: "vidlink",
     shortName: "Server 1: VidLink HD",
-    tag: "Multi-Audio • Mobile",
+    badge: "Multi-Audio",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -56,7 +65,7 @@ const SERVERS = [
   {
     id: "vidfast",
     shortName: "Server 2: VidFast Pro",
-    tag: "Multi-Audio • HD",
+    badge: "Multi-Audio",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -67,7 +76,7 @@ const SERVERS = [
   {
     id: "vidsrc-su",
     shortName: "Server 3: VidSrc SU",
-    tag: "Multi-Audio • CC",
+    badge: "Multi-Audio",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -78,18 +87,20 @@ const SERVERS = [
   {
     id: "vidsrc-me",
     shortName: "Server 4: VidSrc ME",
-    tag: "HD • CC",
+    badge: "HD • CC",
     isEmbed: true,
     sandboxSupported: false,
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}&ds_lang=en`
-        : `https://vidsrc.me/embed/movie?tmdb=${id}&ds_lang=en`,
+    getUrl: (id, type, s, e, lang = "en") => {
+      const dsLang = lang === "auto" ? "en" : lang;
+      return type === "tv"
+        ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}&ds_lang=${dsLang}`
+        : `https://vidsrc.me/embed/movie?tmdb=${id}&ds_lang=${dsLang}`;
+    },
   },
   {
     id: "2embed",
     shortName: "Server 5: 2Embed",
-    tag: "Multi-Host",
+    badge: "Multi-Host",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -100,13 +111,15 @@ const SERVERS = [
   {
     id: "official",
     shortName: "Official Trailer",
-    tag: "YouTube HD",
+    badge: "No Ads",
+    isAdFree: true,
     isEmbed: false,
   },
   {
     id: "custom",
-    shortName: "Custom URL (Ad-Free)",
-    tag: "HLS .m3u8 / MP4",
+    shortName: "Custom URL",
+    badge: "No Ads • Multi-Audio",
+    isAdFree: true,
     isCustom: true,
   },
 ];
@@ -126,8 +139,13 @@ function Watch() {
   const [lightsOff, setLightsOff] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isExpandedView, setIsExpandedView] = useState(false);
+  const [isLandscapeRotated, setIsLandscapeRotated] = useState(false);
+  const [audioPref, setAudioPref] = useState(
+    () => localStorage.getItem("movieshub_audio_pref") || "auto"
+  );
   const [dismissedNotice, setDismissedNotice] = useState(false);
   const playerFrameRef = useRef(null);
+  const fallingBackRef = useRef(false);
 
   const [media, setMedia] = useState(null);
   const [imdbId, setImdbId] = useState(null);
@@ -151,6 +169,11 @@ function Watch() {
       );
       setIsFullscreen(fsActive);
       if (!fsActive) {
+        if (fallingBackRef.current) {
+          fallingBackRef.current = false;
+          return;
+        }
+        setIsLandscapeRotated(false);
         try {
           window.screen?.orientation?.unlock?.();
         } catch {
@@ -177,6 +200,26 @@ function Watch() {
     };
   }, [isExpandedView]);
 
+  const handleAudioPrefChange = (code) => {
+    setAudioPref(code);
+    localStorage.setItem("movieshub_audio_pref", code);
+    const chosen = AUDIO_PREFS.find((a) => a.code === code);
+    if (chosen) {
+      showToast(
+        code === "auto"
+          ? "Audio preference set to Original / Auto"
+          : `Audio preference: ${chosen.label} (use player gear on Server 1–5 if available)`,
+        "info"
+      );
+    }
+  };
+
+  const withTimeout = (promise, ms = 220) =>
+    Promise.race([
+      Promise.resolve(promise).catch(() => null),
+      new Promise((resolve) => setTimeout(() => resolve(null), ms)),
+    ]);
+
   const handleToggleFullscreen = async () => {
     const el = playerFrameRef.current;
     if (!el) return;
@@ -186,36 +229,76 @@ function Watch() {
     );
 
     if (fsActive) {
+      fallingBackRef.current = false;
       try {
-        if (document.exitFullscreen) await document.exitFullscreen();
+        if (document.exitFullscreen) await withTimeout(document.exitFullscreen(), 200);
         else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
       } catch {
         // Ignore exit error
       }
       setIsExpandedView(false);
+      setIsLandscapeRotated(false);
       return;
     }
 
     if (isExpandedView) {
       setIsExpandedView(false);
+      setIsLandscapeRotated(false);
+      try {
+        window.screen?.orientation?.unlock?.();
+      } catch {
+        // Ignore
+      }
       return;
     }
 
-    // On mobile & tablet viewports, full-viewport Theater Expand works reliably across iOS Safari, iPadOS & Android without distorting viewport scaling
     const isSmallOrTouch =
       window.matchMedia("(max-width: 960px), (pointer: coarse)").matches;
 
-    if (isSmallOrTouch) {
+    if (isSmallOrTouch && window.innerHeight > window.innerWidth) {
+      // Mobile/tablet in portrait: attempt native fullscreen + hardware landscape lock first (bounded so it never hangs)
+      try {
+        if (el.requestFullscreen) await withTimeout(el.requestFullscreen(), 220);
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        if (window.screen?.orientation?.lock) {
+          await withTimeout(window.screen.orientation.lock("landscape"), 220);
+        }
+      } catch {
+        // Native fullscreen blocked (e.g. iOS Safari)
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      if (window.innerWidth > window.innerHeight) {
+        return; // Real OS horizontal landscape fullscreen succeeded
+      }
+
+      // Still portrait (iOS Safari, rotation-locked device, or viewport emulator):
+      // Exit native portrait fullscreen if open and apply rotated horizontal Theater Expand
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        fallingBackRef.current = true;
+        try {
+          if (document.exitFullscreen) await withTimeout(document.exitFullscreen(), 200);
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } catch {
+          // Ignore exit error
+        }
+      }
       setIsExpandedView(true);
+      setIsLandscapeRotated(true);
       return;
     }
 
+    // Desktop or already-landscape mobile/tablet
     try {
       if (el.requestFullscreen) {
-        await el.requestFullscreen();
-        return;
-      }
-      if (el.webkitRequestFullscreen) {
+        await withTimeout(el.requestFullscreen(), 250);
+        if (document.fullscreenElement) {
+          if (isSmallOrTouch && window.screen?.orientation?.lock) {
+            await withTimeout(window.screen.orientation.lock("landscape"), 200);
+          }
+          return;
+        }
+      } else if (el.webkitRequestFullscreen) {
         el.webkitRequestFullscreen();
         return;
       }
@@ -540,25 +623,39 @@ function Watch() {
           </div>
         )}
 
-        {(isFullscreen || isExpandedView) && (
-          <button
-            type="button"
-            className="watch_exit_fs_float"
-            onClick={handleToggleFullscreen}
-            aria-label="Exit Fullscreen"
-          >
-            <Minimize size={16} /> Exit Fullscreen
-          </button>
-        )}
-
         <div
           ref={playerFrameRef}
-          className={`watch_player_frame ${isExpandedView ? "expanded_fullscreen" : ""}`}
+          className={`watch_player_frame ${isExpandedView ? "expanded_fullscreen" : ""} ${
+            isLandscapeRotated ? "force_landscape" : ""
+          }`}
         >
+          {(isFullscreen || isExpandedView) && (
+            <div className="watch_exit_fs_bar">
+              {isExpandedView && (
+                <button
+                  type="button"
+                  className="watch_exit_fs_float secondary"
+                  onClick={() => setIsLandscapeRotated((r) => !r)}
+                  title="Switch Horizontal / Vertical screen orientation"
+                >
+                  <RotateIcon size={15} /> {isLandscapeRotated ? "Vertical" : "Horizontal"}
+                </button>
+              )}
+              <button
+                type="button"
+                className="watch_exit_fs_float"
+                onClick={handleToggleFullscreen}
+                aria-label="Exit Fullscreen"
+              >
+                <Minimize size={16} /> Exit Fullscreen
+              </button>
+            </div>
+          )}
+
           {activeServerObj.isEmbed && (
             <iframe
-              key={`${selectedServer}-${id}-${type}-${seasonParam}-${episodeParam}-${reloadNonce}-${popupShield}`}
-              src={activeServerObj.getUrl(id, type, seasonParam, episodeParam)}
+              key={`${selectedServer}-${id}-${type}-${seasonParam}-${episodeParam}-${reloadNonce}-${popupShield}-${audioPref}`}
+              src={activeServerObj.getUrl(id, type, seasonParam, episodeParam, audioPref)}
               title={titleText}
               className="watch_iframe_player"
               allowFullScreen
@@ -586,7 +683,8 @@ function Watch() {
                       autoplay: 1,
                       controls: 1,
                       cc_load_policy: 1,
-                      cc_lang_pref: "en",
+                      cc_lang_pref: audioPref === "auto" ? "en" : audioPref,
+                      hl: audioPref === "auto" ? "en" : audioPref,
                       modestbranding: 1,
                       rel: 0,
                       origin: window.location.origin,
@@ -621,6 +719,9 @@ function Watch() {
           {activeServerObj.isCustom && (
             <CustomCinemaPlayer
               src={customVideoUrl}
+              preferredAudioLang={audioPref}
+              onToggleFullscreen={handleToggleFullscreen}
+              isParentFullscreen={isFullscreen || isExpandedView}
               onApplyUrl={(url) => {
                 setCustomVideoUrl(url);
                 showToast("Loaded custom stream URL", "success");
@@ -670,7 +771,12 @@ function Watch() {
                 className={`watch_server_pill ${selectedServer === srv.id ? "active" : ""}`}
                 onClick={() => handleServerChange(srv.id)}
               >
-                {srv.shortName}
+                <span>{srv.shortName}</span>
+                {srv.badge && (
+                  <span className={`watch_server_pill_tag ${srv.isAdFree ? "adfree" : ""}`}>
+                    {srv.badge}
+                  </span>
+                )}
               </button>
             ))}
             {activeServerObj.isEmbed && (
@@ -696,7 +802,7 @@ function Watch() {
                   type="button"
                   className="watch_server_pill"
                   onClick={handleToggleFullscreen}
-                  title="Open player in fullscreen (works on Mobile & Tablet)"
+                  title="Open player in horizontal landscape fullscreen"
                 >
                   {isFullscreen || isExpandedView ? (
                     <Minimize size={12} style={{ marginRight: 4, verticalAlign: "-1px" }} />
@@ -710,8 +816,12 @@ function Watch() {
             <a
               href={
                 imdbId
-                  ? `https://www.opensubtitles.org/en/search2/sublanguageid-all/imdbid-${imdbId.replace(/^tt/, "")}`
-                  : `https://www.opensubtitles.org/en/search2/moviename-${encodeURIComponent(titleText)}`
+                  ? `https://www.opensubtitles.org/en/search2/sublanguageid-${
+                      AUDIO_PREFS.find((a) => a.code === audioPref)?.subLang || "all"
+                    }/imdbid-${imdbId.replace(/^tt/, "")}`
+                  : `https://www.opensubtitles.org/en/search2/sublanguageid-${
+                      AUDIO_PREFS.find((a) => a.code === audioPref)?.subLang || "all"
+                    }/moviename-${encodeURIComponent(titleText)}`
               }
               target="_blank"
               rel="noopener noreferrer"
@@ -745,9 +855,36 @@ function Watch() {
           )}
         </div>
 
+        {/* Preferred Audio / Language Bar */}
+        <div className="watch_audio_bar">
+          <div className="watch_server_group">
+            <span className="watch_server_label">
+              <Languages size={14} /> Audio Language:
+            </span>
+            {AUDIO_PREFS.map((lang) => (
+              <button
+                key={lang.code}
+                type="button"
+                className={`watch_audio_pill ${audioPref === lang.code ? "active" : ""}`}
+                onClick={() => handleAudioPrefChange(lang.code)}
+              >
+                {lang.label}
+              </button>
+            ))}
+            {media?.original_language && (
+              <span className="watch_orig_lang_badge">
+                Original: {media.original_language.toUpperCase()}
+              </span>
+            )}
+          </div>
+        </div>
+
         <p className="watch_subtitle_hint">
           <Languages size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
-          For <strong>Hindi / Multi-Audio</strong>, open the player&apos;s Settings/Audio gear (or switch servers above). On Mobile &amp; Tablet, tap <strong>Fullscreen</strong> above or below the player if a server&apos;s inner fullscreen icon doesn&apos;t respond.
+          <strong>Hindi &amp; Multi-Audio:</strong> On <code>Server 1–3</code>, tap the{" "}
+          <strong>Audio / Gear icon</strong> inside the player to pick Hindi or other dubbed tracks (when hosted for that title).{" "}
+          <strong>Ad-Free Playback:</strong> External servers (<code>Server 1–5</code>) manage their own popups; use{" "}
+          <code>Official Trailer</code> or <code>Custom URL</code> for guaranteed zero-popup playback with built-in audio track switching.
         </p>
       </div>
 

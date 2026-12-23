@@ -1632,35 +1632,38 @@ button {
 }
 
 .custom_url_bar {
-  height: 60px;
+  min-height: 54px;
   background: #10141f;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 30px;
+  gap: 10px;
+  padding: 8px 16px;
   border-top: 1px solid var(--border-subtle);
 }
 
 .custom_url_bar input {
   flex: 1;
-  height: 40px;
+  min-width: 0;
+  height: 38px;
   background: #1a202e;
   border: 1px solid #334155;
-  border-radius: 4px;
+  border-radius: 6px;
   color: #fff;
-  padding: 0 14px;
-  font-size: 14px;
+  padding: 0 12px;
+  font-size: 13px;
   outline: none;
 }
 
 .custom_url_bar button {
   background: var(--accent-gradient);
   color: #080a0f;
-  padding: 0 20px;
-  height: 40px;
-  border-radius: 4px;
+  padding: 0 16px;
+  height: 38px;
+  border-radius: 6px;
   font-weight: 800;
-  font-size: 14px;
+  font-size: 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .youtube_player_frame {
@@ -4731,11 +4734,31 @@ button {
   z-index: 99999;
 }
 
-.watch_exit_fs_float {
-  position: fixed;
-  top: 14px;
-  right: 14px;
+@media screen and (orientation: portrait) {
+  .watch_player_frame.expanded_fullscreen.force_landscape {
+    width: 100dvh;
+    height: 100vw;
+    max-height: none;
+    aspect-ratio: auto;
+    inset: auto;
+    top: 0;
+    left: 100vw;
+    transform: rotate(90deg);
+    transform-origin: top left;
+  }
+}
+
+.watch_exit_fs_bar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
   z-index: 100000;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.watch_exit_fs_float {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -4744,11 +4767,15 @@ button {
   color: #f8fafc;
   border: 1px solid rgba(245, 158, 11, 0.65);
   border-radius: 999px;
-  padding: 8px 14px;
-  font-size: 12.5px;
+  padding: 7px 13px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+}
+
+.watch_exit_fs_float.secondary {
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
 .watch_exit_fs_float:hover {
@@ -4881,7 +4908,10 @@ button {
 }
 
 .watch_server_pill {
-  padding: 7px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
   border-radius: var(--radius-full);
   font-size: 12px;
   font-weight: 600;
@@ -4889,6 +4919,68 @@ button {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border-subtle);
   transition: var(--transition-smooth);
+}
+
+.watch_server_pill_tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+
+.watch_server_pill_tag.adfree {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.watch_server_pill.active .watch_server_pill_tag {
+  background: rgba(8, 10, 15, 0.22);
+  color: #080a0f;
+  border-color: rgba(8, 10, 15, 0.25);
+}
+
+.watch_audio_bar {
+  margin-top: 10px;
+  background: rgba(15, 19, 29, 0.72);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+}
+
+.watch_audio_pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  transition: var(--transition-smooth);
+}
+
+.watch_audio_pill:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.watch_audio_pill.active {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+.watch_orig_lang_badge {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
 .watch_server_pill:hover {
@@ -5221,7 +5313,7 @@ button {
 }
 
 .cinema_vol_slider {
-  width: 76px;
+  width: 68px;
   accent-color: var(--accent-primary);
   cursor: pointer;
 }
@@ -5230,22 +5322,43 @@ button {
   font-size: 12px;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .cinema_popup_card {
   position: absolute;
-  right: 16px;
-  bottom: 68px;
-  width: 290px;
+  right: 14px;
+  bottom: 62px;
+  width: min(290px, calc(100% - 28px));
+  max-height: calc(100% - 70px);
+  overflow-y: auto;
   background: rgba(15, 19, 29, 0.96);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
-  overflow: hidden;
   z-index: 40;
   animation: fadeIn 0.18s ease;
+}
+
+@media (max-width: 768px) {
+  .cinema_vol_slider {
+    width: 48px;
+  }
+
+  .cinema_controls_left,
+  .cinema_controls_right {
+    gap: 6px;
+  }
+
+  .cinema_popup_card {
+    right: 8px;
+    bottom: 48px;
+    width: min(255px, calc(100% - 16px));
+    max-height: calc(100% - 54px);
+  }
 }
 
 .cinema_popup_header {

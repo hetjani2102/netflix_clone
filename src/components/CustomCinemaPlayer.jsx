@@ -30,7 +30,13 @@ function formatTime(sec) {
   return `${m}:${s < 10 ? "0" : ""}${s}`;
 }
 
-function CustomCinemaPlayer({ src, onApplyUrl }) {
+function CustomCinemaPlayer({
+  src,
+  onApplyUrl,
+  preferredAudioLang = "auto",
+  onToggleFullscreen,
+  isParentFullscreen,
+}) {
   const videoRef = useRef(null);
   const hlsRef = useRef(null);
   const containerRef = useRef(null);
@@ -51,6 +57,8 @@ function CustomCinemaPlayer({ src, onApplyUrl }) {
 
   const [quality, setQuality] = useState("Auto");
   const [hlsLevels, setHlsLevels] = useState([]); // [{ index, label }]
+  const [audioTracks, setAudioTracks] = useState([]); // [{ id, label, lang }]
+  const [activeAudioIndex, setActiveAudioIndex] = useState(-1);
   const [speed, setSpeed] = useState(1);
   const [pictureMode, setPictureMode] = useState("Original");
   const [audioBoost, setAudioBoost] = useState(false);
@@ -59,6 +67,59 @@ function CustomCinemaPlayer({ src, onApplyUrl }) {
   const [subtitleLabel, setSubtitleLabel] = useState("Off");
   const [captionsEnabled, setCaptionsEnabled] = useState(false);
   const [captionSize, setCaptionSize] = useState("Medium");
+
+  useEffect(() => {
+    const syncFs = () => {
+      const active = Boolean(
+        document.fullscreenElement || document.webkitFullscreenElement
+      );
+      setIsFullscreen(active);
+      if (!active) {
+        try {
+          window.screen?.orientation?.unlock?.();
+        } catch {
+          // Ignore browsers without orientation unlock
+        }
+      }
+    };
+    document.addEventListener("fullscreenchange", syncFs);
+    document.addEventListener("webkitfullscreenchange", syncFs);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFs);
+      document.removeEventListener("webkitfullscreenchange", syncFs);
+    };
+  }, []);
+
+  const syncHlsAudioTracks = (hls) => {
+    const tracks = (hls?.audioTracks || []).map((t, idx) => ({
+      id: typeof t.id === "number" ? t.id : idx,
+      label: t.name || t.lang || `Audio ${idx + 1}`,
+      lang: (t.lang || "").toLowerCase(),
+    }));
+    setAudioTracks(tracks);
+    if (tracks.length > 0) {
+      let chosen = typeof hls.audioTrack === "number" && hls.audioTrack >= 0 ? hls.audioTrack : 0;
+      if (preferredAudioLang && preferredAudioLang !== "auto") {
+        const pref = preferredAudioLang.toLowerCase();
+        const matchIdx = tracks.findIndex(
+          (t) =>
+            t.lang === pref ||
+            t.lang.startsWith(pref) ||
+            (pref === "hi" && /hin|hindi/i.test(`${t.lang} ${t.label}`)) ||
+            (pref === "en" && /eng|english/i.test(`${t.lang} ${t.label}`)) ||
+            (pref === "ta" && /tam|tamil/i.test(`${t.lang} ${t.label}`)) ||
+            (pref === "te" && /tel|telugu/i.test(`${t.lang} ${t.label}`))
+        );
+        if (matchIdx >= 0) {
+          hls.audioTrack = matchIdx;
+          chosen = matchIdx;
+        }
+      }
+      setActiveAudioIndex(chosen);
+    } else {
+      setActiveAudioIndex(-1);
+    }
+  };
 
   // Attach HLS.js for .m3u8 streams or native src for .mp4 / Safari HLS
   useEffect(() => {
@@ -70,6 +131,8 @@ function CustomCinemaPlayer({ src, onApplyUrl }) {
       hlsRef.current = null;
     }
     setHlsLevels([]);
+    setAudioTracks([]);
+    setActiveAudioIndex(-1);
     setQuality("Auto");
 
     const isHls = /\.m3u8(\?|$)/i.test(src);
@@ -88,7 +151,16 @@ function CustomCinemaPlayer({ src, onApplyUrl }) {
           }))
           .filter((item, idx, arr) => arr.findIndex((x) => x.label === item.label) === idx);
         setHlsLevels(levels);
+        syncHlsAudioTracks(hls);
         video.play().catch(() => {});
+      });
+
+      hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, () => {
+        syncHlsAudioTracks(hls);
+      });
+
+      hls.on(Hls.Events.AUDIO_TRACK_SWITCHED, (_, data) => {
+        if (typeof data?.id === "number") setActiveAudioIndex(data.id);
       });
 
       hls.on(Hls.Events.ERROR, (_, data) => {
@@ -108,6 +180,12 @@ function CustomCinemaPlayer({ src, onApplyUrl }) {
     video.play().catch(() => {});
     return undefined;
   }, [src]);
+
+  useEffect(() => {
+    if (hlsRef.current && hlsRef.current.audioTracks?.length > 0) {
+      syncHlsAudioTracks(hlsRef.current);
+    }
+  }, [preferredAudioLang]);
 
   useEffect(() => {
     return () => {
@@ -164,13 +242,28 @@ function CustomCinemaPlayer({ src, onApplyUrl }) {
     }
   };
 
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      containerRef.current?.requestFullscreen?.();
-      setIsFullscreen(true);
+  const toggleFullscreen = async () => {
+    if (onToggleFullscreen) {
+      onToggleFullscreen();
+      return;
+    }
+    const el = containerRef.current;
+    if (!el) return;
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      try {
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        await window.screen?.orientation?.lock?.("landscape").catch(() => {});
+      } catch {
+        // Ignore fullscreen errors on restricted browsers
+      }
     } else {
-      document.exitFullscreen?.();
-      setIsFullscreen(false);
+      try {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch {
+        // Ignore
+      }
     }
   };
 
@@ -289,6 +382,17 @@ function CustomCinemaPlayer({ src, onApplyUrl }) {
                 <button
                   type="button"
                   className="cinema_popup_row"
+                  onClick={() => setSettingsSubmenu("audio")}
+                >
+                  <span>Audio Language</span>
+                  <span className="cinema_popup_val">
+                    {audioTracks.find((t) => t.id === activeAudioIndex)?.label || "Default"}{" "}
+                    <ChevronRight size={15} />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="cinema_popup_row"
                   onClick={() => setAudioBoost((b) => !b)}
                 >
                   <span>Audio+ Clarity</span>
@@ -296,6 +400,32 @@ function CustomCinemaPlayer({ src, onApplyUrl }) {
                     {audioBoost ? "On" : "Off"}
                   </span>
                 </button>
+              </div>
+            )}
+
+            {settingsSubmenu === "audio" && (
+              <div className="cinema_popup_list">
+                {audioTracks.length > 0 ? (
+                  audioTracks.map((track, idx) => (
+                    <button
+                      key={track.id}
+                      type="button"
+                      className={`cinema_popup_option ${activeAudioIndex === idx ? "active" : ""}`}
+                      onClick={() => {
+                        if (hlsRef.current) hlsRef.current.audioTrack = idx;
+                        setActiveAudioIndex(idx);
+                        setSettingsSubmenu("main");
+                      }}
+                    >
+                      <span>{track.label}</span>
+                      {activeAudioIndex === idx && <Check size={15} />}
+                    </button>
+                  ))
+                ) : (
+                  <p style={{ fontSize: "12px", color: "var(--text-secondary)", padding: "8px 4px", margin: 0 }}>
+                    This video stream only contains a single built-in audio track. Load a multi-audio .m3u8 playlist to switch between Hindi, English, and other languages.
+                  </p>
+                )}
               </div>
             )}
 
@@ -541,9 +671,9 @@ function CustomCinemaPlayer({ src, onApplyUrl }) {
                 type="button"
                 className="cinema_ctrl_btn"
                 onClick={toggleFullscreen}
-                title="Fullscreen"
+                title="Fullscreen (Landscape)"
               >
-                {isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
+                {isParentFullscreen || isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
               </button>
             </div>
           </div>
