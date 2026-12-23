@@ -131,10 +131,12 @@ function Watch() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isExpandedView, setIsExpandedView] = useState(false);
   const [isLandscapeRotated, setIsLandscapeRotated] = useState(false);
+  const [showFsControls, setShowFsControls] = useState(false);
   const [watchProviders, setWatchProviders] = useState(null);
   const [dismissedNotice, setDismissedNotice] = useState(false);
   const playerFrameRef = useRef(null);
   const fallingBackRef = useRef(false);
+  const fsHideTimerRef = useRef(null);
 
   const [media, setMedia] = useState(null);
   const [imdbId, setImdbId] = useState(null);
@@ -188,6 +190,26 @@ function Watch() {
       document.body.style.overflow = "";
     };
   }, [isExpandedView]);
+
+  const revealFsControls = () => {
+    setShowFsControls(true);
+    if (fsHideTimerRef.current) clearTimeout(fsHideTimerRef.current);
+    fsHideTimerRef.current = setTimeout(() => {
+      setShowFsControls(false);
+    }, 2500);
+  };
+
+  useEffect(() => {
+    if (isFullscreen || isExpandedView) {
+      revealFsControls();
+    } else {
+      if (fsHideTimerRef.current) clearTimeout(fsHideTimerRef.current);
+      setShowFsControls(false);
+    }
+    return () => {
+      if (fsHideTimerRef.current) clearTimeout(fsHideTimerRef.current);
+    };
+  }, [isFullscreen, isExpandedView]);
 
   const withTimeout = (promise, ms = 220) =>
     Promise.race([
@@ -605,14 +627,36 @@ function Watch() {
           className={`watch_player_frame ${isExpandedView ? "expanded_fullscreen" : ""} ${
             isLandscapeRotated ? "force_landscape" : ""
           }`}
+          onMouseMove={() => {
+            if (isFullscreen || isExpandedView) revealFsControls();
+          }}
+          onTouchStart={() => {
+            if (isFullscreen || isExpandedView) revealFsControls();
+          }}
         >
+          {(isFullscreen || isExpandedView) && !showFsControls && (
+            <div
+              className="watch_fs_reveal_zone"
+              onMouseEnter={revealFsControls}
+              onClick={revealFsControls}
+              onTouchStart={revealFsControls}
+              aria-hidden="true"
+            />
+          )}
+
           {(isFullscreen || isExpandedView) && (
-            <div className="watch_exit_fs_bar">
+            <div
+              className={`watch_exit_fs_bar ${showFsControls ? "visible" : ""}`}
+              onMouseEnter={revealFsControls}
+            >
               {isExpandedView && (
                 <button
                   type="button"
                   className="watch_exit_fs_float secondary"
-                  onClick={() => setIsLandscapeRotated((r) => !r)}
+                  onClick={() => {
+                    setIsLandscapeRotated((r) => !r);
+                    revealFsControls();
+                  }}
                   title="Switch Horizontal / Vertical screen orientation"
                 >
                   <RotateIcon size={15} /> {isLandscapeRotated ? "Vertical" : "Horizontal"}

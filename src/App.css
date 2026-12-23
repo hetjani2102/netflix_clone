@@ -4748,6 +4748,16 @@ button {
   }
 }
 
+.watch_fs_reveal_zone {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 140px;
+  height: 44px;
+  z-index: 99999;
+  background: transparent;
+}
+
 .watch_exit_fs_bar {
   position: absolute;
   top: 12px;
@@ -4756,6 +4766,18 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+}
+
+.watch_exit_fs_bar.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
 }
 
 .watch_exit_fs_float {
