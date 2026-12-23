@@ -4943,44 +4943,38 @@ button {
   border-color: rgba(8, 10, 15, 0.25);
 }
 
-.watch_audio_bar {
-  margin-top: 10px;
-  background: rgba(15, 19, 29, 0.72);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 10px 16px;
+.watch_providers_strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
 }
 
-.watch_audio_pill {
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
+.watch_provider_chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border-subtle);
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
   transition: var(--transition-smooth);
 }
 
-.watch_audio_pill:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.watch_audio_pill.active {
-  background: rgba(245, 158, 11, 0.2);
-  color: #fbbf24;
+.watch_provider_chip:hover {
   border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.12);
 }
 
-.watch_orig_lang_badge {
-  margin-left: auto;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.06);
-  padding: 4px 10px;
-  border-radius: 999px;
+.watch_provider_chip img {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
 }
 
 .watch_server_pill:hover {

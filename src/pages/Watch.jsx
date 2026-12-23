@@ -27,6 +27,7 @@ import YouTube from "react-youtube";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import CustomCinemaPlayer from "../components/CustomCinemaPlayer";
+import WatchProviders from "../components/WatchProviders";
 import ToastContainer, { showToast } from "../components/Toast";
 import api from "../services/api";
 import { API_KEY } from "../services/requests";
@@ -41,14 +42,6 @@ import {
   toggleLike,
   isLiked,
 } from "../services/storage";
-
-const AUDIO_PREFS = [
-  { code: "auto", label: "Auto / Original", subLang: "all" },
-  { code: "hi", label: "Hindi", subLang: "hin" },
-  { code: "en", label: "English", subLang: "eng" },
-  { code: "ta", label: "Tamil", subLang: "tam" },
-  { code: "te", label: "Telugu", subLang: "tel" },
-];
 
 const SERVERS = [
   {
@@ -90,12 +83,10 @@ const SERVERS = [
     badge: "HD • CC",
     isEmbed: true,
     sandboxSupported: false,
-    getUrl: (id, type, s, e, lang = "en") => {
-      const dsLang = lang === "auto" ? "en" : lang;
-      return type === "tv"
-        ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}&ds_lang=${dsLang}`
-        : `https://vidsrc.me/embed/movie?tmdb=${id}&ds_lang=${dsLang}`;
-    },
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}&ds_lang=en`
+        : `https://vidsrc.me/embed/movie?tmdb=${id}&ds_lang=en`,
   },
   {
     id: "2embed",
@@ -140,9 +131,7 @@ function Watch() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isExpandedView, setIsExpandedView] = useState(false);
   const [isLandscapeRotated, setIsLandscapeRotated] = useState(false);
-  const [audioPref, setAudioPref] = useState(
-    () => localStorage.getItem("movieshub_audio_pref") || "auto"
-  );
+  const [watchProviders, setWatchProviders] = useState(null);
   const [dismissedNotice, setDismissedNotice] = useState(false);
   const playerFrameRef = useRef(null);
   const fallingBackRef = useRef(false);
@@ -199,20 +188,6 @@ function Watch() {
       document.body.style.overflow = "";
     };
   }, [isExpandedView]);
-
-  const handleAudioPrefChange = (code) => {
-    setAudioPref(code);
-    localStorage.setItem("movieshub_audio_pref", code);
-    const chosen = AUDIO_PREFS.find((a) => a.code === code);
-    if (chosen) {
-      showToast(
-        code === "auto"
-          ? "Audio preference set to Original / Auto"
-          : `Audio preference: ${chosen.label} (use player gear on Server 1–5 if available)`,
-        "info"
-      );
-    }
-  };
 
   const withTimeout = (promise, ms = 220) =>
     Promise.race([
@@ -332,17 +307,19 @@ function Watch() {
           type === "movie"
             ? `/movie/${id}?api_key=${API_KEY}&append_to_response=release_dates`
             : `/tv/${id}?api_key=${API_KEY}`;
-        const [mediaRes, videosRes, recRes, extRes] = await Promise.all([
+        const [mediaRes, videosRes, recRes, extRes, provRes] = await Promise.all([
           api.get(detailEndpoint),
           api.get(`/${type}/${id}/videos?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
           api.get(`/${type}/${id}/recommendations?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
           api.get(`/${type}/${id}/external_ids?api_key=${API_KEY}`).catch(() => ({ data: {} })),
+          api.get(`/${type}/${id}/watch/providers?api_key=${API_KEY}`).catch(() => ({ data: { results: {} } })),
         ]);
 
         if (cancelled) return;
         const data = mediaRes.data;
         setMedia(data);
         setImdbId(extRes?.data?.imdb_id || null);
+        setWatchProviders(provRes?.data?.results?.IN || provRes?.data?.results?.US || null);
         setRecommendations((recRes.data?.results || []).filter((r) => r.poster_path || r.backdrop_path).slice(0, 10));
 
         const trailer = pickOfficialTrailer(videosRes.data?.results || []);
@@ -654,8 +631,8 @@ function Watch() {
 
           {activeServerObj.isEmbed && (
             <iframe
-              key={`${selectedServer}-${id}-${type}-${seasonParam}-${episodeParam}-${reloadNonce}-${popupShield}-${audioPref}`}
-              src={activeServerObj.getUrl(id, type, seasonParam, episodeParam, audioPref)}
+              key={`${selectedServer}-${id}-${type}-${seasonParam}-${episodeParam}-${reloadNonce}-${popupShield}`}
+              src={activeServerObj.getUrl(id, type, seasonParam, episodeParam)}
               title={titleText}
               className="watch_iframe_player"
               allowFullScreen
@@ -683,8 +660,7 @@ function Watch() {
                       autoplay: 1,
                       controls: 1,
                       cc_load_policy: 1,
-                      cc_lang_pref: audioPref === "auto" ? "en" : audioPref,
-                      hl: audioPref === "auto" ? "en" : audioPref,
+                      cc_lang_pref: "en",
                       modestbranding: 1,
                       rel: 0,
                       origin: window.location.origin,
@@ -719,7 +695,6 @@ function Watch() {
           {activeServerObj.isCustom && (
             <CustomCinemaPlayer
               src={customVideoUrl}
-              preferredAudioLang={audioPref}
               onToggleFullscreen={handleToggleFullscreen}
               isParentFullscreen={isFullscreen || isExpandedView}
               onApplyUrl={(url) => {
@@ -816,17 +791,13 @@ function Watch() {
             <a
               href={
                 imdbId
-                  ? `https://www.opensubtitles.org/en/search2/sublanguageid-${
-                      AUDIO_PREFS.find((a) => a.code === audioPref)?.subLang || "all"
-                    }/imdbid-${imdbId.replace(/^tt/, "")}`
-                  : `https://www.opensubtitles.org/en/search2/sublanguageid-${
-                      AUDIO_PREFS.find((a) => a.code === audioPref)?.subLang || "all"
-                    }/moviename-${encodeURIComponent(titleText)}`
+                  ? `https://www.opensubtitles.org/en/search2/sublanguageid-all/imdbid-${imdbId.replace(/^tt/, "")}`
+                  : `https://www.opensubtitles.org/en/search2/sublanguageid-all/moviename-${encodeURIComponent(titleText)}`
               }
               target="_blank"
               rel="noopener noreferrer"
               className="watch_server_pill"
-              title="Download .srt subtitles if needed"
+              title="Download .srt subtitles in Hindi, English, or other languages"
             >
               <Captions size={13} style={{ marginRight: 5, verticalAlign: "-2px" }} />
               Download .srt Subtitles
@@ -855,36 +826,9 @@ function Watch() {
           )}
         </div>
 
-        {/* Preferred Audio / Language Bar */}
-        <div className="watch_audio_bar">
-          <div className="watch_server_group">
-            <span className="watch_server_label">
-              <Languages size={14} /> Audio Language:
-            </span>
-            {AUDIO_PREFS.map((lang) => (
-              <button
-                key={lang.code}
-                type="button"
-                className={`watch_audio_pill ${audioPref === lang.code ? "active" : ""}`}
-                onClick={() => handleAudioPrefChange(lang.code)}
-              >
-                {lang.label}
-              </button>
-            ))}
-            {media?.original_language && (
-              <span className="watch_orig_lang_badge">
-                Original: {media.original_language.toUpperCase()}
-              </span>
-            )}
-          </div>
-        </div>
-
         <p className="watch_subtitle_hint">
           <Languages size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
-          <strong>Hindi &amp; Multi-Audio:</strong> On <code>Server 1–3</code>, tap the{" "}
-          <strong>Audio / Gear icon</strong> inside the player to pick Hindi or other dubbed tracks (when hosted for that title).{" "}
-          <strong>Ad-Free Playback:</strong> External servers (<code>Server 1–5</code>) manage their own popups; use{" "}
-          <code>Official Trailer</code> or <code>Custom URL</code> for guaranteed zero-popup playback with built-in audio track switching.
+          For audio switching or subtitles inside <code>Server 1–5</code>, open the player&apos;s own Audio/Settings gear (availability varies per title). Use <code>Custom URL</code> for ad-free multi-audio <code>.m3u8</code> streams.
         </p>
       </div>
 
@@ -1006,6 +950,7 @@ function Watch() {
                   <ThumbsUp size={15} /> {liked ? "Liked" : "Like"}
                 </button>
               </div>
+              <WatchProviders providers={watchProviders} id={id} type={type} compact />
             </div>
           </section>
         )}
