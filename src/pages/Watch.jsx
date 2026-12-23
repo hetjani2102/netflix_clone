@@ -46,8 +46,7 @@ import {
 const SERVERS = [
   {
     id: "vidlink",
-    shortName: "Server 1: VidLink HD",
-    badge: "Multi-Audio",
+    shortName: "Server 1: VidLink",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -57,19 +56,17 @@ const SERVERS = [
   },
   {
     id: "vidfast",
-    shortName: "Server 2: VidFast Pro",
-    badge: "Multi-Audio",
+    shortName: "Server 2: VidFast",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
       type === "tv"
-        ? `https://vidfast.pro/tv/${id}/${s}/${e}?theme=f59e0b`
-        : `https://vidfast.pro/movie/${id}?theme=f59e0b`,
+        ? `https://vidfast.vc/tv/${id}/${s}/${e}?theme=f59e0b`
+        : `https://vidfast.vc/movie/${id}?theme=f59e0b`,
   },
   {
     id: "vidsrc-su",
-    shortName: "Server 3: VidSrc SU",
-    badge: "Multi-Audio",
+    shortName: "Server 3: VidSrc",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -78,20 +75,8 @@ const SERVERS = [
         : `https://vidsrc.su/embed/movie/${id}`,
   },
   {
-    id: "vidsrc-me",
-    shortName: "Server 4: VidSrc ME",
-    badge: "HD • CC",
-    isEmbed: true,
-    sandboxSupported: false,
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}&ds_lang=en`
-        : `https://vidsrc.me/embed/movie?tmdb=${id}&ds_lang=en`,
-  },
-  {
     id: "2embed",
-    shortName: "Server 5: 2Embed",
-    badge: "Multi-Host",
+    shortName: "Server 4: 2Embed",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -102,15 +87,11 @@ const SERVERS = [
   {
     id: "official",
     shortName: "Official Trailer",
-    badge: "No Ads",
-    isAdFree: true,
     isEmbed: false,
   },
   {
     id: "custom",
     shortName: "Custom URL",
-    badge: "No Ads • Multi-Audio",
-    isAdFree: true,
     isCustom: true,
   },
 ];
@@ -132,6 +113,11 @@ function Watch() {
   const [isExpandedView, setIsExpandedView] = useState(false);
   const [isLandscapeRotated, setIsLandscapeRotated] = useState(false);
   const [showFsControls, setShowFsControls] = useState(false);
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 1024px), (pointer: coarse)").matches
+      : false
+  );
   const [watchProviders, setWatchProviders] = useState(null);
   const [dismissedNotice, setDismissedNotice] = useState(false);
   const playerFrameRef = useRef(null);
@@ -152,6 +138,14 @@ function Watch() {
     "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
   );
   const [inputUrl, setInputUrl] = useState("");
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1024px), (pointer: coarse)");
+    const updateDevice = () => setIsMobileOrTablet(mq.matches);
+    updateDevice();
+    mq.addEventListener?.("change", updateDevice);
+    return () => mq.removeEventListener?.("change", updateDevice);
+  }, []);
 
   useEffect(() => {
     const onFsChange = () => {
@@ -550,15 +544,17 @@ function Watch() {
             </button>
           )}
 
-          <button
-            type="button"
-            className={`watch_action_chip ${isFullscreen || isExpandedView ? "active" : ""}`}
-            onClick={handleToggleFullscreen}
-            title="Expand video player to fullscreen (works on Mobile & Tablet)"
-          >
-            {isFullscreen || isExpandedView ? <Minimize size={15} /> : <Maximize size={15} />}
-            {isFullscreen || isExpandedView ? "Exit Fullscreen" : "Fullscreen"}
-          </button>
+          {isMobileOrTablet && (
+            <button
+              type="button"
+              className={`watch_action_chip watch_mobile_tablet_only ${isFullscreen || isExpandedView ? "active" : ""}`}
+              onClick={handleToggleFullscreen}
+              title="Expand video player to horizontal fullscreen"
+            >
+              {isFullscreen || isExpandedView ? <Minimize size={15} /> : <Maximize size={15} />}
+              {isFullscreen || isExpandedView ? "Exit Fullscreen" : "Fullscreen"}
+            </button>
+          )}
 
           <button
             type="button"
@@ -777,102 +773,103 @@ function Watch() {
           </div>
         )}
 
-        {/* Server Switcher & Episode Controls Bar */}
+        {/* Server Grid & Player Controls Bar */}
         <div className="watch_server_bar">
-          <div className="watch_server_group">
+          <div className="watch_server_section">
             <span className="watch_server_label">
-              <Server size={14} /> Streaming Servers:
+              <Server size={14} /> Streaming Servers
             </span>
-            {SERVERS.map((srv) => (
-              <button
-                key={srv.id}
-                type="button"
-                className={`watch_server_pill ${selectedServer === srv.id ? "active" : ""}`}
-                onClick={() => handleServerChange(srv.id)}
-              >
-                <span>{srv.shortName}</span>
-                {srv.badge && (
-                  <span className={`watch_server_pill_tag ${srv.isAdFree ? "adfree" : ""}`}>
-                    {srv.badge}
-                  </span>
-                )}
-              </button>
-            ))}
-            {activeServerObj.isEmbed && (
-              <>
+            <div className="watch_servers_grid">
+              {SERVERS.map((srv) => (
                 <button
+                  key={srv.id}
                   type="button"
-                  className="watch_server_pill"
-                  onClick={() => setReloadNonce((n) => n + 1)}
-                  title="Reload current server"
+                  className={`watch_server_tile ${selectedServer === srv.id ? "active" : ""}`}
+                  onClick={() => handleServerChange(srv.id)}
                 >
-                  <RotateCw size={12} style={{ marginRight: 4, verticalAlign: "-1px" }} />
-                  Reload
+                  {srv.shortName}
                 </button>
-                <button
-                  type="button"
-                  className="watch_server_pill"
-                  onClick={tryNextServer}
-                  title="Switch to next streaming server if this one doesn't play"
-                >
-                  Next Server →
-                </button>
-                <button
-                  type="button"
-                  className="watch_server_pill"
-                  onClick={handleToggleFullscreen}
-                  title="Open player in horizontal landscape fullscreen"
-                >
-                  {isFullscreen || isExpandedView ? (
-                    <Minimize size={12} style={{ marginRight: 4, verticalAlign: "-1px" }} />
-                  ) : (
-                    <Maximize size={12} style={{ marginRight: 4, verticalAlign: "-1px" }} />
-                  )}
-                  {isFullscreen || isExpandedView ? "Exit Fullscreen" : "Fullscreen"}
-                </button>
-              </>
-            )}
-            <a
-              href={
-                imdbId
-                  ? `https://www.opensubtitles.org/en/search2/sublanguageid-all/imdbid-${imdbId.replace(/^tt/, "")}`
-                  : `https://www.opensubtitles.org/en/search2/sublanguageid-all/moviename-${encodeURIComponent(titleText)}`
-              }
-              target="_blank"
-              rel="noopener noreferrer"
-              className="watch_server_pill"
-              title="Download .srt subtitles in Hindi, English, or other languages"
-            >
-              <Captions size={13} style={{ marginRight: 5, verticalAlign: "-2px" }} />
-              Download .srt Subtitles
-            </a>
+              ))}
+            </div>
           </div>
 
-          {type === "tv" && (
-            <div className="watch_ep_nav_group">
-              <button
-                type="button"
-                className="watch_ep_nav_btn"
-                disabled={!hasPrevEpisode}
-                onClick={() => goToEpisode(seasonParam, episodeParam - 1)}
+          <div className="watch_controls_footer">
+            <div className="watch_quick_actions">
+              {activeServerObj.isEmbed && (
+                <>
+                  <button
+                    type="button"
+                    className="watch_ctrl_chip"
+                    onClick={() => setReloadNonce((n) => n + 1)}
+                    title="Reload current server"
+                  >
+                    <RotateCw size={13} /> Reload
+                  </button>
+                  <button
+                    type="button"
+                    className="watch_ctrl_chip"
+                    onClick={tryNextServer}
+                    title="Switch to next streaming server"
+                  >
+                    Next Server →
+                  </button>
+                  {isMobileOrTablet && (
+                    <button
+                      type="button"
+                      className="watch_ctrl_chip watch_mobile_tablet_only"
+                      onClick={handleToggleFullscreen}
+                      title="Open player in horizontal fullscreen"
+                    >
+                      {isFullscreen || isExpandedView ? (
+                        <Minimize size={13} />
+                      ) : (
+                        <Maximize size={13} />
+                      )}
+                      {isFullscreen || isExpandedView ? "Exit Fullscreen" : "Fullscreen"}
+                    </button>
+                  )}
+                </>
+              )}
+              <a
+                href={
+                  imdbId
+                    ? `https://www.opensubtitles.org/en/search2/sublanguageid-all/imdbid-${imdbId.replace(/^tt/, "")}`
+                    : `https://www.opensubtitles.org/en/search2/sublanguageid-all/moviename-${encodeURIComponent(titleText)}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="watch_ctrl_chip"
+                title="Download .srt subtitles"
               >
-                <ChevronLeft size={15} /> Prev Ep
-              </button>
-              <button
-                type="button"
-                className="watch_ep_nav_btn"
-                disabled={!hasNextEpisode}
-                onClick={() => goToEpisode(seasonParam, episodeParam + 1)}
-              >
-                Next Ep <ChevronRight size={15} />
-              </button>
+                <Captions size={14} /> Subtitles (.srt)
+              </a>
             </div>
-          )}
+
+            {type === "tv" && (
+              <div className="watch_ep_nav_group">
+                <button
+                  type="button"
+                  className="watch_ep_nav_btn"
+                  disabled={!hasPrevEpisode}
+                  onClick={() => goToEpisode(seasonParam, episodeParam - 1)}
+                >
+                  <ChevronLeft size={15} /> Prev Ep
+                </button>
+                <button
+                  type="button"
+                  className="watch_ep_nav_btn"
+                  disabled={!hasNextEpisode}
+                  onClick={() => goToEpisode(seasonParam, episodeParam + 1)}
+                >
+                  Next Ep <ChevronRight size={15} />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <p className="watch_subtitle_hint">
-          <Languages size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
-          For audio switching or subtitles inside <code>Server 1–5</code>, open the player&apos;s own Audio/Settings gear (availability varies per title). Use <code>Custom URL</code> for ad-free multi-audio <code>.m3u8</code> streams.
+          If a server does not load right away, choose another server above or tap <strong>Reload</strong>.
         </p>
       </div>
 
