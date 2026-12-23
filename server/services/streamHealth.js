@@ -24,6 +24,22 @@ const CANDIDATE_EMBED_PROVIDERS = [
         : `https://vidsrc.su/embed/movie/${id}`,
   },
   {
+    id: "vidsrc-me",
+    name: "VidSrc ME",
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}&ds_lang=en`
+        : `https://vidsrc.me/embed/movie?tmdb=${id}&ds_lang=en`,
+  },
+  {
+    id: "vidsrc-cc",
+    name: "VidSrc CC",
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}`
+        : `https://vidsrc.cc/v2/embed/movie/${id}`,
+  },
+  {
     id: "2embed",
     name: "2Embed",
     getUrl: (id, type, s, e) =>
@@ -40,28 +56,12 @@ const CANDIDATE_EMBED_PROVIDERS = [
         : `https://autoembed.co/movie/tmdb/${id}`,
   },
   {
-    id: "vidsrc-cc",
-    name: "VidSrc CC",
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}`
-        : `https://vidsrc.cc/v2/embed/movie/${id}`,
-  },
-  {
     id: "vidsrc-xyz",
     name: "VidSrc XYZ",
     getUrl: (id, type, s, e) =>
       type === "tv"
         ? `https://vidsrc.xyz/embed/tv?tmdb=${id}&season=${s}&episode=${e}`
         : `https://vidsrc.xyz/embed/movie?tmdb=${id}`,
-  },
-  {
-    id: "vidsrc-me",
-    name: "VidSrc ME",
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}&ds_lang=en`
-        : `https://vidsrc.me/embed/movie?tmdb=${id}&ds_lang=en`,
   },
 ];
 

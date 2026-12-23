@@ -55,8 +55,18 @@ const FALLBACK_EMBED_SERVERS = [
         : `https://vidsrc.su/embed/movie/${id}`,
   },
   {
+    id: "vidsrc-me",
+    shortName: "Server 2: VidSrc ME",
+    isEmbed: true,
+    sandboxSupported: false,
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}&ds_lang=en`
+        : `https://vidsrc.me/embed/movie?tmdb=${id}&ds_lang=en`,
+  },
+  {
     id: "2embed",
-    shortName: "Server 2: 2Embed",
+    shortName: "Server 3: 2Embed",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -66,7 +76,7 @@ const FALLBACK_EMBED_SERVERS = [
   },
   {
     id: "autoembed",
-    shortName: "Server 3: AutoEmbed",
+    shortName: "Server 4: AutoEmbed",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
