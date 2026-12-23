@@ -4842,7 +4842,7 @@ button {
 
 .watch_servers_grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -4937,6 +4937,10 @@ button {
   .watch_server_tile {
     padding: 10px 8px;
     font-size: 12px;
+  }
+
+  .watch_server_tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .watch_controls_footer {

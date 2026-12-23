@@ -45,28 +45,8 @@ import {
 
 const SERVERS = [
   {
-    id: "vidlink",
-    shortName: "Server 1: VidLink",
-    isEmbed: true,
-    sandboxSupported: false,
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://vidlink.pro/tv/${id}/${s}/${e}?primaryColor=f59e0b`
-        : `https://vidlink.pro/movie/${id}?primaryColor=f59e0b`,
-  },
-  {
-    id: "vidfast",
-    shortName: "Server 2: VidFast",
-    isEmbed: true,
-    sandboxSupported: false,
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://vidfast.vc/tv/${id}/${s}/${e}?theme=f59e0b`
-        : `https://vidfast.vc/movie/${id}?theme=f59e0b`,
-  },
-  {
     id: "vidsrc-su",
-    shortName: "Server 3: VidSrc",
+    shortName: "Server 1: VidSrc",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -76,13 +56,23 @@ const SERVERS = [
   },
   {
     id: "2embed",
-    shortName: "Server 4: 2Embed",
+    shortName: "Server 2: 2Embed",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
       type === "tv"
         ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`
         : `https://www.2embed.cc/embed/${id}`,
+  },
+  {
+    id: "autoembed",
+    shortName: "Server 3: AutoEmbed",
+    isEmbed: true,
+    sandboxSupported: false,
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://autoembed.co/tv/tmdb/${id}-${s}-${e}`
+        : `https://autoembed.co/movie/tmdb/${id}`,
   },
   {
     id: "official",
@@ -105,7 +95,7 @@ function Watch() {
   const seasonParam = Number(searchParams.get("season")) || 1;
   const episodeParam = Number(searchParams.get("episode")) || 1;
 
-  const [selectedServer, setSelectedServer] = useState("vidlink");
+  const [selectedServer, setSelectedServer] = useState("vidsrc-su");
   const [reloadNonce, setReloadNonce] = useState(0);
   const [popupShield, setPopupShield] = useState(false);
   const [lightsOff, setLightsOff] = useState(false);
@@ -716,7 +706,7 @@ function Watch() {
                       <button
                         type="button"
                         className="watch_notice_btn"
-                        onClick={() => setSelectedServer("vidlink")}
+                        onClick={() => setSelectedServer("vidsrc-su")}
                       >
                         Try Stream Server 1
                       </button>
