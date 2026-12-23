@@ -5,7 +5,6 @@ import YouTube from "react-youtube";
 import Navbar from "../components/Navbar";
 import CinemaLoader from "../components/Loader";
 import Footer from "../components/Footer";
-import WatchProviders from "../components/WatchProviders";
 import ToastContainer, { showToast } from "../components/Toast";
 import api from "../services/api";
 import { API_KEY } from "../services/requests";
@@ -23,7 +22,6 @@ function MovieDetails() {
   const [similar, setSimilar] = useState([]);
   const [seasonData, setSeasonData] = useState(null);
   const [selectedSeason, setSelectedSeason] = useState(1);
-  const [watchProviders, setWatchProviders] = useState(null);
   const [inList, setInList] = useState(false);
   const [liked, setLiked] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -37,19 +35,17 @@ function MovieDetails() {
           type === "movie"
             ? `/movie/${id}?api_key=${API_KEY}&append_to_response=release_dates`
             : `/tv/${id}?api_key=${API_KEY}`;
-        const [movieRes, creditsRes, videosRes, similarRes, provRes] = await Promise.all([
+        const [movieRes, creditsRes, videosRes, similarRes] = await Promise.all([
           api.get(detailUrl),
           api.get(`/${type}/${id}/credits?api_key=${API_KEY}`).catch(() => ({ data: { cast: [] } })),
           api.get(`/${type}/${id}/videos?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
           api.get(`/${type}/${id}/recommendations?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
-          api.get(`/${type}/${id}/watch/providers?api_key=${API_KEY}`).catch(() => ({ data: { results: {} } })),
         ]);
 
         setMovie(movieRes.data);
         setCredits(creditsRes.data);
         setVideos(getOfficialTrailers(videosRes.data?.results || []));
         setSimilar(similarRes.data?.results || []);
-        setWatchProviders(provRes?.data?.results?.IN || provRes?.data?.results?.US || null);
         setInList(isInWatchlist(id));
         setLiked(isLiked(id));
 
@@ -203,13 +199,6 @@ function MovieDetails() {
 
       {/* Main Details Body */}
       <div className="details_body_container">
-        {/* Official Streaming Platforms (India / Regional) */}
-        {(watchProviders?.flatrate?.length > 0 || watchProviders?.free?.length > 0 || watchProviders?.rent?.length > 0) && (
-          <div className="details_section">
-            <WatchProviders providers={watchProviders} id={id} type={type} />
-          </div>
-        )}
-
         {/* Cast & Crew Carousel */}
         {credits?.cast && credits.cast.length > 0 && (
           <div className="details_section">

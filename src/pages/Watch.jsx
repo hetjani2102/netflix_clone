@@ -27,7 +27,6 @@ import YouTube from "react-youtube";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import CustomCinemaPlayer from "../components/CustomCinemaPlayer";
-import WatchProviders from "../components/WatchProviders";
 import ToastContainer, { showToast } from "../components/Toast";
 import api from "../services/api";
 import { API_KEY } from "../services/requests";
@@ -108,7 +107,6 @@ function Watch() {
       ? window.matchMedia("(max-width: 1024px), (pointer: coarse)").matches
       : false
   );
-  const [watchProviders, setWatchProviders] = useState(null);
   const [dismissedNotice, setDismissedNotice] = useState(false);
   const playerFrameRef = useRef(null);
   const fallingBackRef = useRef(false);
@@ -313,19 +311,17 @@ function Watch() {
           type === "movie"
             ? `/movie/${id}?api_key=${API_KEY}&append_to_response=release_dates`
             : `/tv/${id}?api_key=${API_KEY}`;
-        const [mediaRes, videosRes, recRes, extRes, provRes] = await Promise.all([
+        const [mediaRes, videosRes, recRes, extRes] = await Promise.all([
           api.get(detailEndpoint),
           api.get(`/${type}/${id}/videos?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
           api.get(`/${type}/${id}/recommendations?api_key=${API_KEY}`).catch(() => ({ data: { results: [] } })),
           api.get(`/${type}/${id}/external_ids?api_key=${API_KEY}`).catch(() => ({ data: {} })),
-          api.get(`/${type}/${id}/watch/providers?api_key=${API_KEY}`).catch(() => ({ data: { results: {} } })),
         ]);
 
         if (cancelled) return;
         const data = mediaRes.data;
         setMedia(data);
         setImdbId(extRes?.data?.imdb_id || null);
-        setWatchProviders(provRes?.data?.results?.IN || provRes?.data?.results?.US || null);
         setRecommendations((recRes.data?.results || []).filter((r) => r.poster_path || r.backdrop_path).slice(0, 10));
 
         const trailer = pickOfficialTrailer(videosRes.data?.results || []);
@@ -981,7 +977,6 @@ function Watch() {
                   <ThumbsUp size={15} /> {liked ? "Liked" : "Like"}
                 </button>
               </div>
-              <WatchProviders providers={watchProviders} id={id} type={type} compact />
             </div>
           </section>
         )}
