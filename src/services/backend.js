@@ -97,3 +97,11 @@ export async function syncToggleLike(mediaId) {
   const res = await backendApi.post(`/api/user/likes/${mediaId}`);
   return res.data;
 }
+
+export async function fetchHealthyStreams({ id, type = "movie", season = 1, episode = 1 }) {
+  const res = await backendApi.get("/api/streams", {
+    params: { id, type, season, episode },
+    timeout: 6000,
+  });
+  return res.data;
+}

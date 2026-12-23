@@ -9,6 +9,7 @@ import "./db.js";
 import authRoutes from "./routes/auth.js";
 import userDataRoutes from "./routes/userData.js";
 import tmdbRoutes from "./routes/tmdb.js";
+import streamsRoutes from "./routes/streams.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -46,6 +47,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/user", userDataRoutes);
 app.use("/api/tmdb", tmdbRoutes);
+app.use("/api/streams", streamsRoutes);
 
 // Optional static frontend serving when deployed as a single Node service
 const distDir = path.join(__dirname, "..", "dist");

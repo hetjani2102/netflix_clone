@@ -41,8 +41,9 @@ import {
   toggleLike,
   isLiked,
 } from "../services/storage";
+import { fetchHealthyStreams } from "../services/backend";
 
-const SERVERS = [
+const FALLBACK_EMBED_SERVERS = [
   {
     id: "vidsrc-su",
     shortName: "Server 1: VidSrc",
@@ -73,6 +74,9 @@ const SERVERS = [
         ? `https://autoembed.co/tv/tmdb/${id}-${s}-${e}`
         : `https://autoembed.co/movie/tmdb/${id}`,
   },
+];
+
+const STATIC_PLAYER_MODES = [
   {
     id: "official",
     shortName: "Official Trailer",
@@ -94,6 +98,8 @@ function Watch() {
   const seasonParam = Number(searchParams.get("season")) || 1;
   const episodeParam = Number(searchParams.get("episode")) || 1;
 
+  const [dynamicServers, setDynamicServers] = useState(FALLBACK_EMBED_SERVERS);
+  const [checkingServers, setCheckingServers] = useState(false);
   const [selectedServer, setSelectedServer] = useState("vidsrc-su");
   const [reloadNonce, setReloadNonce] = useState(0);
   const [popupShield, setPopupShield] = useState(false);
@@ -382,6 +388,47 @@ function Watch() {
     };
   }, [id, type, seasonParam, episodeParam]);
 
+  // Probe backend stream health resolver for live responsive servers
+  useEffect(() => {
+    let cancelled = false;
+
+    async function checkServers() {
+      setCheckingServers(true);
+      try {
+        const res = await fetchHealthyStreams({
+          id,
+          type,
+          season: seasonParam,
+          episode: episodeParam,
+        });
+        if (cancelled) return;
+        if (Array.isArray(res?.servers) && res.servers.length > 0) {
+          const mapped = res.servers.map((srv) => ({
+            ...srv,
+            sandboxSupported: false,
+          }));
+          setDynamicServers(mapped);
+          setSelectedServer((prev) => {
+            if (prev === "official" || prev === "custom") return prev;
+            return mapped.some((s) => s.id === prev) ? prev : mapped[0].id;
+          });
+        } else {
+          setDynamicServers(FALLBACK_EMBED_SERVERS);
+        }
+      } catch {
+        // Static deployment without /api/streams keeps verified fallback list
+        if (!cancelled) setDynamicServers(FALLBACK_EMBED_SERVERS);
+      } finally {
+        if (!cancelled) setCheckingServers(false);
+      }
+    }
+
+    checkServers();
+    return () => {
+      cancelled = true;
+    };
+  }, [id, type, seasonParam, episodeParam]);
+
   // Load episodes for selected season tab
   useEffect(() => {
     if (type !== "tv") return;
@@ -402,13 +449,15 @@ function Watch() {
     };
   }, [id, type, selectedSeasonView]);
 
-  const activeServerObj = SERVERS.find((s) => s.id === selectedServer) || SERVERS[0];
+  const serversList = [...dynamicServers, ...STATIC_PLAYER_MODES];
+  const activeServerObj =
+    serversList.find((s) => s.id === selectedServer) || serversList[0];
   const titleText = media?.title || media?.name || "Now Playing";
   const releaseDate = media?.first_air_date || media?.release_date;
   const quality = getMediaQuality(media, type);
   const isUpcoming = quality.isUpcoming;
 
-  const embedServers = SERVERS.filter((s) => s.isEmbed);
+  const embedServers = serversList.filter((s) => s.isEmbed || s.isDirect);
   const tryNextServer = () => {
     const idx = embedServers.findIndex((s) => s.id === selectedServer);
     const next = embedServers[(idx + 1) % embedServers.length];
@@ -447,7 +496,7 @@ function Watch() {
 
   const handleServerChange = (serverId) => {
     setSelectedServer(serverId);
-    const srv = SERVERS.find((s) => s.id === serverId);
+    const srv = serversList.find((s) => s.id === serverId);
     if (srv) showToast(`Switched to ${srv.shortName}`, "info");
   };
 
@@ -658,7 +707,10 @@ function Watch() {
           {activeServerObj.isEmbed && (
             <iframe
               key={`${selectedServer}-${id}-${type}-${seasonParam}-${episodeParam}-${reloadNonce}-${popupShield}`}
-              src={activeServerObj.getUrl(id, type, seasonParam, episodeParam)}
+              src={
+                activeServerObj.url ||
+                activeServerObj.getUrl?.(id, type, seasonParam, episodeParam)
+              }
               title={titleText}
               className="watch_iframe_player"
               allowFullScreen
@@ -718,9 +770,9 @@ function Watch() {
             </div>
           )}
 
-          {activeServerObj.isCustom && (
+          {(activeServerObj.isCustom || activeServerObj.isDirect) && (
             <CustomCinemaPlayer
-              src={customVideoUrl}
+              src={activeServerObj.isDirect ? activeServerObj.url : customVideoUrl}
               onToggleFullscreen={handleToggleFullscreen}
               isParentFullscreen={isFullscreen || isExpandedView}
               onApplyUrl={(url) => {
@@ -762,11 +814,18 @@ function Watch() {
         {/* Server Grid & Player Controls Bar */}
         <div className="watch_server_bar">
           <div className="watch_server_section">
-            <span className="watch_server_label">
-              <Server size={14} /> Streaming Servers
-            </span>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
+              <span className="watch_server_label">
+                <Server size={14} /> Streaming Servers
+              </span>
+              {checkingServers && (
+                <span style={{ fontSize: "11px", color: "var(--text-secondary)" }}>
+                  Checking live servers...
+                </span>
+              )}
+            </div>
             <div className="watch_servers_grid">
-              {SERVERS.map((srv) => (
+              {serversList.map((srv) => (
                 <button
                   key={srv.id}
                   type="button"
@@ -781,16 +840,18 @@ function Watch() {
 
           <div className="watch_controls_footer">
             <div className="watch_quick_actions">
-              {activeServerObj.isEmbed && (
+              {(activeServerObj.isEmbed || activeServerObj.isDirect) && (
                 <>
-                  <button
-                    type="button"
-                    className="watch_ctrl_chip"
-                    onClick={() => setReloadNonce((n) => n + 1)}
-                    title="Reload current server"
-                  >
-                    <RotateCw size={13} /> Reload
-                  </button>
+                  {activeServerObj.isEmbed && (
+                    <button
+                      type="button"
+                      className="watch_ctrl_chip"
+                      onClick={() => setReloadNonce((n) => n + 1)}
+                      title="Reload current server"
+                    >
+                      <RotateCw size={13} /> Reload
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="watch_ctrl_chip"
