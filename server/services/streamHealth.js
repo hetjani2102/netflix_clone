@@ -10,9 +10,14 @@ const ipv4Agent = new https.Agent({
   family: 4,
 });
 
+const DESKTOP_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+const MOBILE_UA =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+
 /**
  * Candidate embed providers already integrated in MoviesHub Pro.
- * Ordered with the most reliable / user-verified providers first.
+ * Ordered with the most reliable / subtitle-ready providers first.
  */
 const CANDIDATE_EMBED_PROVIDERS = [
   {
@@ -52,8 +57,8 @@ const CANDIDATE_EMBED_PROVIDERS = [
     name: "AutoEmbed",
     getUrl: (id, type, s, e) =>
       type === "tv"
-        ? `https://autoembed.co/tv/tmdb/${id}-${s}-${e}`
-        : `https://autoembed.co/movie/tmdb/${id}`,
+        ? `https://autoembed.me/tv/tmdb/${id}-${s}-${e}`
+        : `https://autoembed.me/movie/tmdb/${id}`,
   },
   {
     id: "vidsrc-xyz",
@@ -81,7 +86,7 @@ function isBlockedFromFraming(headers = {}) {
   return false;
 }
 
-async function probeProvider(provider, id, type, season, episode, index) {
+async function probeProvider(provider, id, type, season, episode, index, isMobile) {
   const url = provider.getUrl(id, type, season, episode);
   const startedAt = Date.now();
 
@@ -92,8 +97,7 @@ async function probeProvider(provider, id, type, season, episode, index) {
       httpsAgent: ipv4Agent,
       validateStatus: () => true,
       headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "User-Agent": isMobile ? MOBILE_UA : DESKTOP_UA,
         Accept: "text/html,application/xhtml+xml",
       },
     });
@@ -116,10 +120,12 @@ async function probeProvider(provider, id, type, season, episode, index) {
       return null;
     }
 
+    const resolvedUrl = response.request?.res?.responseUrl || url;
+
     return {
       id: provider.id,
       name: provider.name,
-      url,
+      url: resolvedUrl,
       isEmbed: true,
       latencyMs,
       priority: index,
@@ -158,11 +164,18 @@ function getConfiguredDirectStreams(id, type, season, episode) {
 /**
  * Probes candidate stream sources in parallel and returns only healthy, embeddable servers.
  */
-export async function resolveHealthyStreams({ id, type = "movie", season = 1, episode = 1 }) {
+export async function resolveHealthyStreams({
+  id,
+  type = "movie",
+  season = 1,
+  episode = 1,
+  mobile = false,
+}) {
   const safeType = type === "tv" ? "tv" : "movie";
   const safeSeason = Math.max(1, Number(season) || 1);
   const safeEpisode = Math.max(1, Number(episode) || 1);
-  const cacheKey = `${safeType}:${id}:${safeSeason}:${safeEpisode}`;
+  const isMobile = mobile === true || mobile === "1" || mobile === "true";
+  const cacheKey = `${safeType}:${id}:${safeSeason}:${safeEpisode}:${isMobile ? "m" : "d"}`;
 
   const cached = streamCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
@@ -172,7 +185,7 @@ export async function resolveHealthyStreams({ id, type = "movie", season = 1, ep
   const directStreams = getConfiguredDirectStreams(id, safeType, safeSeason, safeEpisode);
   const checks = await Promise.allSettled(
     CANDIDATE_EMBED_PROVIDERS.map((provider, idx) =>
-      probeProvider(provider, id, safeType, safeSeason, safeEpisode, idx)
+      probeProvider(provider, id, safeType, safeSeason, safeEpisode, idx, isMobile)
     )
   );
 

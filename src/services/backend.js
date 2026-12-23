@@ -98,9 +98,15 @@ export async function syncToggleLike(mediaId) {
   return res.data;
 }
 
-export async function fetchHealthyStreams({ id, type = "movie", season = 1, episode = 1 }) {
+export async function fetchHealthyStreams({
+  id,
+  type = "movie",
+  season = 1,
+  episode = 1,
+  mobile = false,
+}) {
   const res = await backendApi.get("/api/streams", {
-    params: { id, type, season, episode },
+    params: { id, type, season, episode, mobile: mobile ? 1 : 0 },
     timeout: 6000,
   });
   return res.data;

@@ -55,18 +55,8 @@ const FALLBACK_EMBED_SERVERS = [
         : `https://vidsrc.su/embed/movie/${id}`,
   },
   {
-    id: "vidsrc-me",
-    shortName: "Server 2: VidSrc ME",
-    isEmbed: true,
-    sandboxSupported: false,
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}&ds_lang=en`
-        : `https://vidsrc.me/embed/movie?tmdb=${id}&ds_lang=en`,
-  },
-  {
     id: "2embed",
-    shortName: "Server 3: 2Embed",
+    shortName: "Server 2: 2Embed",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -76,13 +66,13 @@ const FALLBACK_EMBED_SERVERS = [
   },
   {
     id: "autoembed",
-    shortName: "Server 4: AutoEmbed",
+    shortName: "Server 3: AutoEmbed",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
       type === "tv"
-        ? `https://autoembed.co/tv/tmdb/${id}-${s}-${e}`
-        : `https://autoembed.co/movie/tmdb/${id}`,
+        ? `https://autoembed.me/tv/tmdb/${id}-${s}-${e}`
+        : `https://autoembed.me/movie/tmdb/${id}`,
   },
 ];
 
@@ -410,6 +400,7 @@ function Watch() {
           type,
           season: seasonParam,
           episode: episodeParam,
+          mobile: isMobileOrTablet,
         });
         if (cancelled) return;
         if (Array.isArray(res?.servers) && res.servers.length > 0) {
@@ -437,7 +428,7 @@ function Watch() {
     return () => {
       cancelled = true;
     };
-  }, [id, type, seasonParam, episodeParam]);
+  }, [id, type, seasonParam, episodeParam, isMobileOrTablet]);
 
   // Load episodes for selected season tab
   useEffect(() => {
