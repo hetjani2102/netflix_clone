@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -8,6 +8,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Lightbulb,
+  Maximize,
+  Minimize,
+  Languages,
   Plus,
   Check,
   ThumbsUp,
@@ -42,7 +45,7 @@ const SERVERS = [
   {
     id: "vidlink",
     shortName: "Server 1: VidLink HD",
-    tag: "Fast • Mobile",
+    tag: "Multi-Audio • Mobile",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -53,7 +56,7 @@ const SERVERS = [
   {
     id: "vidfast",
     shortName: "Server 2: VidFast Pro",
-    tag: "HD • Fast",
+    tag: "Multi-Audio • HD",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -62,8 +65,19 @@ const SERVERS = [
         : `https://vidfast.pro/movie/${id}?theme=f59e0b`,
   },
   {
+    id: "vidsrc-su",
+    shortName: "Server 3: VidSrc SU",
+    tag: "Multi-Audio • CC",
+    isEmbed: true,
+    sandboxSupported: false,
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://vidsrc.su/embed/tv/${id}/${s}/${e}`
+        : `https://vidsrc.su/embed/movie/${id}`,
+  },
+  {
     id: "vidsrc-me",
-    shortName: "Server 3: VidSrc ME",
+    shortName: "Server 4: VidSrc ME",
     tag: "HD • CC",
     isEmbed: true,
     sandboxSupported: false,
@@ -74,7 +88,7 @@ const SERVERS = [
   },
   {
     id: "2embed",
-    shortName: "Server 4: 2Embed",
+    shortName: "Server 5: 2Embed",
     tag: "Multi-Host",
     isEmbed: true,
     sandboxSupported: false,
@@ -110,7 +124,10 @@ function Watch() {
   const [reloadNonce, setReloadNonce] = useState(0);
   const [popupShield, setPopupShield] = useState(false);
   const [lightsOff, setLightsOff] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isExpandedView, setIsExpandedView] = useState(false);
   const [dismissedNotice, setDismissedNotice] = useState(false);
+  const playerFrameRef = useRef(null);
 
   const [media, setMedia] = useState(null);
   const [imdbId, setImdbId] = useState(null);
@@ -126,6 +143,88 @@ function Watch() {
     "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
   );
   const [inputUrl, setInputUrl] = useState("");
+
+  useEffect(() => {
+    const onFsChange = () => {
+      const fsActive = Boolean(
+        document.fullscreenElement || document.webkitFullscreenElement
+      );
+      setIsFullscreen(fsActive);
+      if (!fsActive) {
+        try {
+          window.screen?.orientation?.unlock?.();
+        } catch {
+          // Ignore browsers without orientation unlock
+        }
+      }
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    document.addEventListener("webkitfullscreenchange", onFsChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFsChange);
+      document.removeEventListener("webkitfullscreenchange", onFsChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isExpandedView) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isExpandedView]);
+
+  const handleToggleFullscreen = async () => {
+    const el = playerFrameRef.current;
+    if (!el) return;
+
+    const fsActive = Boolean(
+      document.fullscreenElement || document.webkitFullscreenElement
+    );
+
+    if (fsActive) {
+      try {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch {
+        // Ignore exit error
+      }
+      setIsExpandedView(false);
+      return;
+    }
+
+    if (isExpandedView) {
+      setIsExpandedView(false);
+      return;
+    }
+
+    // On mobile & tablet viewports, full-viewport Theater Expand works reliably across iOS Safari, iPadOS & Android without distorting viewport scaling
+    const isSmallOrTouch =
+      window.matchMedia("(max-width: 960px), (pointer: coarse)").matches;
+
+    if (isSmallOrTouch) {
+      setIsExpandedView(true);
+      return;
+    }
+
+    try {
+      if (el.requestFullscreen) {
+        await el.requestFullscreen();
+        return;
+      }
+      if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+        return;
+      }
+    } catch {
+      // Fallback to full-viewport CSS expansion
+    }
+
+    setIsExpandedView(true);
+  };
 
   useEffect(() => {
     setSelectedSeasonView(seasonParam);
@@ -371,6 +470,16 @@ function Watch() {
 
           <button
             type="button"
+            className={`watch_action_chip ${isFullscreen || isExpandedView ? "active" : ""}`}
+            onClick={handleToggleFullscreen}
+            title="Expand video player to fullscreen (works on Mobile & Tablet)"
+          >
+            {isFullscreen || isExpandedView ? <Minimize size={15} /> : <Maximize size={15} />}
+            {isFullscreen || isExpandedView ? "Exit Fullscreen" : "Fullscreen"}
+          </button>
+
+          <button
+            type="button"
             className={`watch_action_chip ${lightsOff ? "active" : ""}`}
             onClick={() => setLightsOff(!lightsOff)}
           >
@@ -431,7 +540,21 @@ function Watch() {
           </div>
         )}
 
-        <div className="watch_player_frame">
+        {(isFullscreen || isExpandedView) && (
+          <button
+            type="button"
+            className="watch_exit_fs_float"
+            onClick={handleToggleFullscreen}
+            aria-label="Exit Fullscreen"
+          >
+            <Minimize size={16} /> Exit Fullscreen
+          </button>
+        )}
+
+        <div
+          ref={playerFrameRef}
+          className={`watch_player_frame ${isExpandedView ? "expanded_fullscreen" : ""}`}
+        >
           {activeServerObj.isEmbed && (
             <iframe
               key={`${selectedServer}-${id}-${type}-${seasonParam}-${episodeParam}-${reloadNonce}-${popupShield}`}
@@ -447,7 +570,7 @@ function Watch() {
                   ? "allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock"
                   : undefined
               }
-              allow="accelerometer; autoplay; fullscreen; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allow="accelerometer; autoplay; fullscreen *; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             />
           )}
 
@@ -569,6 +692,19 @@ function Watch() {
                 >
                   Next Server →
                 </button>
+                <button
+                  type="button"
+                  className="watch_server_pill"
+                  onClick={handleToggleFullscreen}
+                  title="Open player in fullscreen (works on Mobile & Tablet)"
+                >
+                  {isFullscreen || isExpandedView ? (
+                    <Minimize size={12} style={{ marginRight: 4, verticalAlign: "-1px" }} />
+                  ) : (
+                    <Maximize size={12} style={{ marginRight: 4, verticalAlign: "-1px" }} />
+                  )}
+                  {isFullscreen || isExpandedView ? "Exit Fullscreen" : "Fullscreen"}
+                </button>
               </>
             )}
             <a
@@ -610,8 +746,8 @@ function Watch() {
         </div>
 
         <p className="watch_subtitle_hint">
-          <Captions size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
-          If a movie/series doesn&apos;t start on Server 1, click <strong>Next Server →</strong>. For subtitles, try <strong>Server 1 (VidLink HD)</strong>, <strong>Server 3 (VidSrc ME)</strong>, or <strong>Server 4 (2Embed)</strong>, or download an <code>.srt</code> file.
+          <Languages size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
+          For <strong>Hindi / Multi-Audio</strong>, open the player&apos;s Settings/Audio gear (or switch servers above). On Mobile &amp; Tablet, tap <strong>Fullscreen</strong> above or below the player if a server&apos;s inner fullscreen icon doesn&apos;t respond.
         </p>
       </div>
 
