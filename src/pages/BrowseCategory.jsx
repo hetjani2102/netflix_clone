@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Globe } from "lucide-react";
 import Navbar from "../components/Navbar";
 import CinemaLoader from "../components/Loader";
 import MovieCard from "../components/MovieCard";
@@ -7,6 +8,7 @@ import Footer from "../components/Footer";
 import ToastContainer from "../components/Toast";
 import api from "../services/api";
 import { API_KEY } from "../services/requests";
+import { STREAM_LANGUAGES } from "../utils/languages";
 
 const MOVIE_GENRES = [
   { id: "all", name: "All Genres" },
@@ -36,7 +38,9 @@ const TV_GENRES = [
 function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
   const [searchParams] = useSearchParams();
   const genreParam = searchParams.get("genre");
+  const langParam = searchParams.get("lang");
   const [selectedGenre, setSelectedGenre] = useState(genreParam || "all");
+  const [selectedLang, setSelectedLang] = useState(langParam || "all");
   const [gridItems, setGridItems] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -49,8 +53,9 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
     } else {
       setSelectedGenre("all");
     }
+    setSelectedLang(langParam || "all");
     setPage(1);
-  }, [genreParam, type]);
+  }, [genreParam, langParam, type]);
 
   const genres = type === "tv" ? TV_GENRES : MOVIE_GENRES;
 
@@ -63,8 +68,10 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
 
       try {
         let endpoint = `/${type}/popular?api_key=${API_KEY}&page=${page}`;
-        if (selectedGenre !== "all") {
-          endpoint = `/discover/${type}?api_key=${API_KEY}&with_genres=${selectedGenre}&sort_by=popularity.desc&page=${page}`;
+        if (selectedGenre !== "all" || selectedLang !== "all") {
+          const genreQ = selectedGenre !== "all" ? `&with_genres=${selectedGenre}` : "";
+          const langQ = selectedLang !== "all" ? `&with_original_language=${selectedLang}` : "";
+          endpoint = `/discover/${type}?api_key=${API_KEY}${genreQ}${langQ}&sort_by=popularity.desc&page=${page}`;
         }
         const res = await api.get(endpoint);
         if (cancelled) return;
@@ -86,10 +93,15 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
     return () => {
       cancelled = true;
     };
-  }, [type, selectedGenre, page]);
+  }, [type, selectedGenre, selectedLang, page]);
 
   const handleGenreSelect = (genreId) => {
     setSelectedGenre(genreId);
+    setPage(1);
+  };
+
+  const handleLangSelect = (langCode) => {
+    setSelectedLang(langCode);
     setPage(1);
   };
 
@@ -128,6 +140,25 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
               {g.name}
             </button>
           ))}
+        </div>
+
+        {/* Language Filter Pills */}
+        <div className="lang_pills_bar">
+          <span className="home_lang_label">
+            <Globe size={14} /> Language
+          </span>
+          <div className="home_lang_pills">
+            {STREAM_LANGUAGES.map((lang) => (
+              <button
+                key={lang.code}
+                type="button"
+                className={`home_lang_chip ${selectedLang === lang.code ? "active" : ""}`}
+                onClick={() => handleLangSelect(lang.code)}
+              >
+                {lang.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
