@@ -76,8 +76,14 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
         const res = await api.get(endpoint);
         if (cancelled) return;
 
-        const results = res.data?.results || [];
-        setGridItems((prev) => (page === 1 ? results : [...prev, ...results]));
+        const results = (res.data?.results || []).filter(
+          (item) => item.poster_path || item.backdrop_path
+        );
+        setGridItems((prev) => {
+          if (page === 1) return results;
+          const seen = new Set(prev.map((x) => x.id));
+          return [...prev, ...results.filter((x) => !seen.has(x.id))];
+        });
         setHasMore(page < (res.data?.total_pages || 1) && results.length > 0);
       } catch (err) {
         console.error("Failed to load category items", err);

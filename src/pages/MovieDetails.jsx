@@ -45,7 +45,9 @@ function MovieDetails() {
         setMovie(movieRes.data);
         setCredits(creditsRes.data);
         setVideos(getOfficialTrailers(videosRes.data?.results || []));
-        setSimilar(similarRes.data?.results || []);
+        setSimilar(
+          (similarRes.data?.results || []).filter((r) => r.poster_path || r.backdrop_path)
+        );
         setInList(isInWatchlist(id));
         setLiked(isLiked(id));
 
@@ -308,7 +310,7 @@ function MovieDetails() {
           <div className="details_section">
             <h2 className="section_header">More Like This</h2>
             <div className="details_similar_grid">
-              {similar.slice(0, 12).map((item) => (
+              {similar.slice(0, 10).map((item) => (
                 <div
                   key={item.id}
                   className="similar_poster_card"

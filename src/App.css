@@ -2870,7 +2870,7 @@ button {
 .watchlist_media_grid,
 .search_results_grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 20px;
   width: 100%;
 }
@@ -2900,21 +2900,12 @@ button {
 .load_more_btn:hover:not(:disabled) {
   background: var(--accent-primary);
   border-color: var(--accent-primary);
-  color: #0b0c0f;
+  color: #ffffff;
 }
 
 .load_more_btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-@media (max-width: 640px) {
-  .category_media_grid,
-  .watchlist_media_grid,
-  .search_results_grid {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 14px;
-  }
 }
 
 /* Search Bar in Page */
@@ -3307,7 +3298,7 @@ button {
 
 .details_similar_grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -3807,7 +3798,7 @@ button {
   .watchlist_media_grid,
   .search_results_grid,
   .details_similar_grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
   }
 
@@ -5189,7 +5180,7 @@ button {
 
 .watch_episodes_grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 14px;
 }
 
