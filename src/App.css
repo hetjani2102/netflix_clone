@@ -912,14 +912,15 @@ button {
 .home_filter_section {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
 }
 
 .home_quick_filters {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 4%;
+  padding: 10px 4%;
+  margin: -6px 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -6091,13 +6092,21 @@ button {
    OBSIDIAN VIOLET/CYAN LANGUAGE FILTERS & MOBILE/TABLET STREAMING POLISH
    ========================================================================== */
 
-.home_lang_filters,
+.home_lang_filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4%;
+  margin: 0 0 6px;
+}
+
 .lang_pills_bar {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 10px;
-  margin-bottom: 18px;
+  width: 100%;
+  margin-top: 2px;
+  margin-bottom: 0;
 }
 
 .home_lang_label {
@@ -6106,13 +6115,9 @@ button {
   gap: 6px;
   font-size: 12px;
   font-weight: 700;
-  color: var(--accent-cyan);
+  color: var(--text-secondary);
   white-space: nowrap;
   flex-shrink: 0;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(34, 211, 238, 0.1);
-  border: 1px solid rgba(34, 211, 238, 0.28);
 }
 
 .home_lang_pills {
@@ -6122,7 +6127,8 @@ button {
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: 2px;
+  padding: 6px 4px;
+  margin: -6px -4px;
 }
 
 .home_lang_pills::-webkit-scrollbar {
@@ -6149,11 +6155,10 @@ button {
 }
 
 .home_lang_chip.active {
-  background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+  background: rgba(139, 92, 246, 0.24);
   color: #ffffff;
   font-weight: 700;
-  border-color: transparent;
-  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.35);
+  border-color: rgba(34, 211, 238, 0.65);
 }
 
 .cinema_card {
@@ -6166,7 +6171,14 @@ button {
 }
 
 @media (max-width: 1024px) {
-  .home_quick_filters,
+  .home_quick_filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 4%;
+  }
+
   .genre_pills_bar {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -6196,7 +6208,7 @@ button {
 
   .home_lang_label {
     font-size: 11px;
-    padding: 5px 9px;
+    padding: 0;
   }
 
   .home_lang_chip {
