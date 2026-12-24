@@ -1,5 +1,6 @@
 import React from "react";
 import { Film } from "lucide-react";
+import BrandLogo from "./BrandLogo";
 
 export default function CinemaLoader({
   message = "Loading...",
@@ -15,9 +16,7 @@ export default function CinemaLoader({
           </div>
         </div>
 
-        <div className="cinema_loader_brand">
-          <span className="logo_accent">VELOX</span>PLAY
-        </div>
+        <BrandLogo className="cinema_loader_brand" />
 
         <p className="cinema_loader_text">{message}</p>
         <div className="cinema_loader_bar">

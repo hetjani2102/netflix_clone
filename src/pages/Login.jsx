@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Play, Search, Film, Tv, Sparkles, Subtitles, Server, ShieldCheck } from "lucide-react";
 import Footer from "../components/Footer";
 import SearchSuggestions from "../components/SearchSuggestions";
+import BrandLogo from "../components/BrandLogo";
 
 function Login() {
   const [query, setQuery] = useState("");
@@ -36,8 +37,8 @@ function Login() {
       <div className="landing_backdrop_glow" aria-hidden="true" />
 
       <header className="landing_header">
-        <Link to="/home" className="ott_logo">
-          <span className="logo_accent">VELOX</span>PLAY
+        <Link to="/home" className="ott_logo_link" aria-label="VeloxPlay Home">
+          <BrandLogo />
         </Link>
 
         <Link to="/home" className="landing_nav_cta">

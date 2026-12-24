@@ -100,11 +100,10 @@ function MovieCard({
           loading="lazy"
         />
 
-        {/* Rank Badge for Trending/Top 10 - Modern Clean Ribbon */}
+        {/* Outlined Rank Numeral for Top 10 */}
         {rank && (
-          <div className="card_rank_ribbon">
-            <span className="rank_hash">#</span>
-            <span className="rank_digit">{rank}</span>
+          <div className="card_rank_numeral" aria-label={`Rank ${rank}`}>
+            {rank}
           </div>
         )}
 

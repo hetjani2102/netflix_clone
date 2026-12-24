@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Globe } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Globe, Flame, Compass, Clapperboard, Smile, Ghost, Heart } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Banner from "../components/Banner";
 import Row from "../components/Row";
@@ -8,6 +9,15 @@ import ToastContainer from "../components/Toast";
 import requests from "../services/requests";
 import { STREAM_LANGUAGES, buildHomeFilteredUrl } from "../utils/languages";
 import { getContinueWatching } from "../services/storage";
+
+const HOME_TOPICS = [
+  { id: "action", title: "Action & Thrillers", sub: "View Movies", path: "/movies?genre=28", tone: "teal", Icon: Flame },
+  { id: "scifi", title: "Sci-Fi & Future", sub: "View Movies", path: "/movies?genre=878", tone: "ocean", Icon: Compass },
+  { id: "drama", title: "Binge Dramas", sub: "View Series", path: "/tv?genre=18", tone: "indigo", Icon: Clapperboard },
+  { id: "comedy", title: "Smart Comedy", sub: "View Movies", path: "/movies?genre=35", tone: "amber", Icon: Smile },
+  { id: "horror", title: "Horror & Dark", sub: "View Movies", path: "/movies?genre=27", tone: "crimson", Icon: Ghost },
+  { id: "romance", title: "Romance Stories", sub: "View Movies", path: "/movies?genre=10749", tone: "rose", Icon: Heart },
+];
 
 const HOME_QUICK_FILTERS = [
   { id: "trending", label: "All Trending", fetchUrl: requests.fetchTrending, explorePath: "/popular", mediaType: "movie" },
@@ -22,6 +32,7 @@ const HOME_QUICK_FILTERS = [
 ];
 
 function Home() {
+  const navigate = useNavigate();
   const [continueWatchingList, setContinueWatchingList] = useState([]);
   const [activeFilterId, setActiveFilterId] = useState("trending");
   const [activeLang, setActiveLang] = useState("all");
@@ -60,8 +71,8 @@ function Home() {
       <Banner />
 
       <div className="ott_rows_container">
-        {/* Quick Channel, Genre & Language Filter Bar */}
-        <section className="home_filter_section" aria-label="Quick genre and language filter">
+        {/* Elevated Genre, Language & Premiere Showcase Block */}
+        <section className="home_filter_showcase" aria-label="Quick genre and language filter">
           <div className="home_quick_filters">
             {HOME_QUICK_FILTERS.map((filter) => (
               <button
@@ -107,6 +118,33 @@ function Home() {
             explorePath={spotlightExplorePath}
             isLarge={true}
           />
+        </section>
+
+        {/* StreamVid-Style Colored Topic Cards */}
+        <section className="home_topics_section" aria-label="Browse by topic">
+          <div className="row_header">
+            <div className="row_title_group">
+              <h2 className="row_title">What are you interested in?</h2>
+            </div>
+          </div>
+          <div className="home_topics_row">
+            {HOME_TOPICS.map(({ id, title, sub, path, tone, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                className={`home_topic_card tone_${tone}`}
+                onClick={() => navigate(path)}
+              >
+                <div className="home_topic_text">
+                  <h3>{title}</h3>
+                  <span>{sub} ›</span>
+                </div>
+                <div className="home_topic_art" aria-hidden="true">
+                  <Icon size={28} />
+                </div>
+              </button>
+            ))}
+          </div>
         </section>
         {/* Continue Watching for Active User */}
         {continueWatchingList.length > 0 && (

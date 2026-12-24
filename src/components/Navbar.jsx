@@ -17,6 +17,7 @@ import {
   Bookmark,
 } from "lucide-react";
 import SearchSuggestions from "./SearchSuggestions";
+import BrandLogo from "./BrandLogo";
 
 const HEADER_CATEGORIES = [
   { name: "Action & Adventure", path: "/movies?genre=28", tag: "Popular", icon: Zap },
@@ -77,8 +78,8 @@ function Navbar() {
     <>
       <nav className={`ott_navbar ${isScrolled ? "scrolled" : ""}`}>
       <div className="navbar_left">
-        <Link to="/home" className="ott_logo">
-          <span className="logo_accent">VELOX</span>PLAY
+        <Link to="/home" className="ott_logo_link" aria-label="VeloxPlay Home">
+          <BrandLogo />
         </Link>
 
         <div className="ott_nav_links">
