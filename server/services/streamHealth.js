@@ -101,10 +101,11 @@ async function probeProvider(provider, id, type, season, episode, index, isMobil
     });
 
     const latencyMs = Date.now() - startedAt;
-    if (response.status < 200 || response.status >= 400) {
+    if (isBlockedFromFraming(response.headers)) {
       return null;
     }
-    if (isBlockedFromFraming(response.headers)) {
+
+    if (response.status === 404 || response.status === 410) {
       return null;
     }
 
@@ -118,7 +119,10 @@ async function probeProvider(provider, id, type, season, episode, index, isMobil
       return null;
     }
 
-    const resolvedUrl = response.request?.res?.responseUrl || url;
+    // Datacenter IPs often get 403/503 WAF challenges from embed hosts that load fine in browsers;
+    // keep the canonical embed URL so client-side servers never vanish.
+    const isOk = response.status >= 200 && response.status < 400;
+    const resolvedUrl = isOk ? response.request?.res?.responseUrl || url : url;
 
     return {
       id: provider.id,
@@ -127,9 +131,18 @@ async function probeProvider(provider, id, type, season, episode, index, isMobil
       isEmbed: true,
       latencyMs,
       priority: index,
+      edgeVerified: isOk,
     };
   } catch {
-    return null;
+    return {
+      id: provider.id,
+      name: provider.name,
+      url,
+      isEmbed: true,
+      latencyMs: CHECK_TIMEOUT_MS,
+      priority: index,
+      edgeVerified: false,
+    };
   }
 }
 

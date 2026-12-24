@@ -442,14 +442,33 @@ function Watch() {
         });
         if (cancelled) return;
         if (Array.isArray(res?.servers) && res.servers.length > 0) {
-          const mapped = res.servers.map((srv) => ({
-            ...srv,
-            sandboxSupported: false,
-          }));
-          setDynamicServers(mapped);
+          const baseDefaults = getDefaultServersForType(type);
+          const directStreams = res.servers
+            .filter((srv) => srv.isDirect)
+            .map((srv) => ({ ...srv, sandboxSupported: false }));
+
+          const resolvedById = new Map(
+            res.servers.filter((srv) => !srv.isDirect).map((srv) => [srv.id, srv])
+          );
+
+          // Always preserve all curated browser-verified embed servers so datacenter WAF blocks
+          // on /api/streams never cause server buttons to disappear after initial render.
+          const mergedEmbeds = baseDefaults.map((base, idx) => {
+            const match = resolvedById.get(base.id);
+            const displayName = match?.name || base.shortName.replace(/^Server \d+:\s*/, "");
+            return {
+              ...base,
+              url: match?.url || base.getUrl(id, type, seasonParam, episodeParam),
+              shortName: `Server ${directStreams.length + idx + 1}: ${displayName}`,
+              sandboxSupported: false,
+            };
+          });
+
+          const combined = [...directStreams, ...mergedEmbeds];
+          setDynamicServers(combined);
           setSelectedServer((prev) => {
             if (prev === "official" || prev === "custom") return prev;
-            return mapped.some((s) => s.id === prev) ? prev : mapped[0].id;
+            return combined.some((s) => s.id === prev) ? prev : combined[0].id;
           });
         } else {
           setDynamicServers(getDefaultServersForType(type));
