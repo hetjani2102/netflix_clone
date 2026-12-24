@@ -153,7 +153,7 @@ function Home() {
             }
             fetchUrl={spotlightFetchUrl}
             explorePath={spotlightExplorePath}
-            isLarge={true}
+            isBackdrop={true}
           />
         </section>
 

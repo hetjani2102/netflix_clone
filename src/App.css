@@ -621,9 +621,9 @@ button {
 
 .stream_hero_banner {
   position: relative;
-  margin: 72px 0 0;
+  margin: 0;
   width: 100%;
-  min-height: 560px;
+  min-height: 76vh;
   border-radius: 0;
   border: none;
   box-shadow: none;
@@ -631,7 +631,7 @@ button {
   background-position: center top;
   display: flex;
   align-items: center;
-  padding: 48px 4% 110px;
+  padding: 108px 4% 110px;
   color: #fff;
   overflow: hidden;
 }
@@ -6738,5 +6738,168 @@ h1, h2, h3, .banner_title, .details_title, .landing_title, .row_title, .ott_logo
 
   .card_rank_numeral {
     font-size: 42px;
+  }
+}
+
+
+/* ==========================================================================
+   STREAMVID-EXACT HERO BADGES, BORDERLESS CARDS, SIDE TOP-10 NUMBERS & FOOTER
+   ========================================================================== */
+
+.banner_imdb_pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.1);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.imdb_tag {
+  color: #fbbf24;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+
+.meta_pill_age {
+  background: #ffffff !important;
+  color: #090a0f !important;
+  border: none !important;
+  font-weight: 700 !important;
+}
+
+.banner_genre_row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.banner_genre_pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.banner_thumb_card.active {
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.32), 0 8px 20px rgba(0, 0, 0, 0.7) !important;
+}
+
+/* StreamVid clean card styling */
+.cinema_card {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 10px !important;
+}
+
+.cinema_card .card_visual_box {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.cinema_card:hover {
+  transform: translateY(-5px);
+  box-shadow: none !important;
+}
+
+.cinema_card:hover .card_visual_box {
+  border-color: rgba(229, 9, 20, 0.6);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.75);
+}
+
+.cinema_card .card_info_box {
+  padding: 10px 4px 4px;
+  background: transparent;
+}
+
+.card_quality_pill {
+  left: 9px;
+  right: auto;
+  border-radius: 6px;
+}
+
+/* Side Outlined Top-10 Rank Numbers (Exact StreamVid/OTT Ranked Style) */
+.ranked_card_slot {
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+  padding-left: 6px;
+}
+
+.side_rank_number {
+  font-family: var(--font-heading);
+  font-size: 132px;
+  font-weight: 700;
+  line-height: 0.76;
+  letter-spacing: -6px;
+  color: #090a0f;
+  -webkit-text-stroke: 2.5px rgba(229, 9, 20, 0.85);
+  text-shadow: 0 0 26px rgba(229, 9, 20, 0.25);
+  margin-right: -20px;
+  margin-bottom: 40px;
+  z-index: 1;
+  user-select: none;
+  pointer-events: none;
+  transition: transform 0.22s ease, -webkit-text-stroke-color 0.22s ease;
+}
+
+.ranked_card_slot:hover .side_rank_number {
+  -webkit-text-stroke-color: #ff3b47;
+  transform: scale(1.03);
+}
+
+.ranked_card_slot .cinema_card {
+  position: relative;
+  z-index: 2;
+}
+
+.footer_bottom_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.footer_scroll_top_btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #090a0f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.footer_scroll_top_btn:hover {
+  background: var(--accent-primary);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 640px) {
+  .ranked_card_slot {
+    padding-left: 2px;
+  }
+
+  .side_rank_number {
+    font-size: 92px;
+    letter-spacing: -4px;
+    margin-right: -14px;
+    margin-bottom: 36px;
+    -webkit-text-stroke: 2px rgba(229, 9, 20, 0.85);
   }
 }

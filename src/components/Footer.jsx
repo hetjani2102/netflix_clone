@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { ChevronUp } from "lucide-react";
 import BrandLogo from "./BrandLogo";
 
 export default function Footer() {
@@ -30,6 +31,15 @@ export default function Footer() {
           <p className="footer_copyright">
             © {new Date().getFullYear()} VeloxPlay • Movie &amp; TV metadata provided by TMDB.
           </p>
+          <button
+            type="button"
+            className="footer_scroll_top_btn"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            aria-label="Scroll to top"
+            title="Back to top"
+          >
+            <ChevronUp size={18} />
+          </button>
         </div>
       </div>
     </footer>

@@ -84,7 +84,7 @@ function MovieCard({
   const hasDismiss = Boolean(isContinueWatching || movie.progress !== undefined);
   const quality = getMediaQuality(movie, mediaType);
 
-  return (
+  const cardNode = (
     <div
       className={`cinema_card ${isLarge ? "card_large" : ""} ${isBackdrop ? "card_landscape" : ""}`}
       onMouseEnter={() => setIsHovered(true)}
@@ -99,13 +99,6 @@ function MovieCard({
           className="card_visual_img"
           loading="lazy"
         />
-
-        {/* Outlined Rank Numeral for Top 10 */}
-        {rank && (
-          <div className="card_rank_numeral" aria-label={`Rank ${rank}`}>
-            {rank}
-          </div>
-        )}
 
         {/* Quality Tag (HD vs CAM vs Soon) */}
         <span
@@ -222,6 +215,19 @@ function MovieCard({
       </div>
     </div>
   );
+
+  if (rank) {
+    return (
+      <div className="ranked_card_slot">
+        <span className="side_rank_number" aria-label={`Rank ${rank}`}>
+          {rank}
+        </span>
+        {cardNode}
+      </div>
+    );
+  }
+
+  return cardNode;
 }
 
 export default MovieCard;

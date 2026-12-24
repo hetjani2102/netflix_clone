@@ -16,6 +16,29 @@ import { getMediaQuality } from "../utils/quality";
 import { addToWatchlist, removeFromWatchlist, isInWatchlist } from "../services/storage";
 import { showToast } from "./Toast";
 
+const TMDB_GENRE_MAP = {
+  28: "Action",
+  12: "Adventure",
+  16: "Animation",
+  35: "Comedy",
+  80: "Crime",
+  99: "Documentary",
+  18: "Drama",
+  10751: "Family",
+  14: "Fantasy",
+  36: "History",
+  27: "Horror",
+  10402: "Music",
+  9648: "Mystery",
+  10749: "Romance",
+  878: "Sci-Fi",
+  53: "Thriller",
+  10752: "War",
+  37: "Western",
+  10759: "Action & Adventure",
+  10765: "Sci-Fi & Fantasy",
+};
+
 function Banner({ isPaused = false }) {
   const [slides, setSlides] = useState([]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -81,6 +104,10 @@ function Banner({ isPaused = false }) {
 
   const ratingScore = movie?.vote_average ? movie.vote_average.toFixed(1) : "8.2";
   const quality = getMediaQuality(movie);
+  const genreLabels = (movie?.genre_ids || [])
+    .map((gid) => TMDB_GENRE_MAP[gid])
+    .filter(Boolean)
+    .slice(0, 3);
   const slideNumber = String(activeIndex + 1).padStart(2, "0");
   const slideTotal = String(slides.length).padStart(2, "0");
 
@@ -109,10 +136,10 @@ function Banner({ isPaused = false }) {
         <h1 className="banner_title">{movie?.title || movie?.name || "Featured Cinema"}</h1>
 
         <div className="banner_meta_row">
-          <span className="match_score">
-            <Star size={14} fill="currentColor" /> {ratingScore} TMDB
+          <span className="match_score banner_imdb_pill">
+            <span className="imdb_tag">TMDB</span> {ratingScore}
           </span>
-          <span className="meta_pill">16+</span>
+          <span className="meta_pill meta_pill_age">16+</span>
           <span className={`meta_pill ${quality.isCam ? "meta_pill_cam" : ""}`}>
             {quality.label}
           </span>
@@ -120,6 +147,16 @@ function Banner({ isPaused = false }) {
             {(movie?.release_date || movie?.first_air_date || "").slice(0, 4)}
           </span>
         </div>
+
+        {genreLabels.length > 0 && (
+          <div className="banner_genre_row">
+            {genreLabels.map((label) => (
+              <span key={label} className="banner_genre_pill">
+                {label}
+              </span>
+            ))}
+          </div>
+        )}
 
         <p className="banner_description">
           {movie?.overview?.length > 220
