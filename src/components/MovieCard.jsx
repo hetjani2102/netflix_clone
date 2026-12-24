@@ -133,28 +133,35 @@ function MovieCard({
           </button>
         )}
 
-        {/* Hover Action Overlay (Clean Cinema Style: Play & Watchlist, no messy circular cluster) */}
+        {/* Compact Corner Hover Action Controls (no bulky popup covering artwork) */}
         <div className={`card_action_overlay ${isHovered ? "active" : ""}`}>
-          <button className="overlay_play_btn" onClick={handlePlay}>
-            <Play size={18} fill="currentColor" />
-            <span>Play</span>
+          <button
+            type="button"
+            className="overlay_play_circle"
+            onClick={handlePlay}
+            title="Play Now"
+            aria-label={`Play ${movie.title || movie.name}`}
+          >
+            <Play size={16} fill="currentColor" style={{ marginLeft: 2 }} />
           </button>
 
           <div className="overlay_secondary_actions">
             <button
+              type="button"
               className={`overlay_icon_btn ${inList ? "active" : ""}`}
               onClick={handleWatchlist}
-              title={inList ? "In Watchlist" : "Add to Watchlist"}
+              title={inList ? "In My List" : "Add to My List"}
             >
-              {inList ? <Check size={16} /> : <Plus size={16} />}
+              {inList ? <Check size={14} /> : <Plus size={14} />}
             </button>
 
             <button
+              type="button"
               className="overlay_icon_btn"
               onClick={handleOpenDetails}
               title="More Details"
             >
-              <Info size={16} />
+              <Info size={14} />
             </button>
           </div>
         </div>

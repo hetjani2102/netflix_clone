@@ -71,6 +71,43 @@ function Home() {
       <Banner />
 
       <div className="ott_rows_container">
+        {/* Continue Watching for Active User (Top Row below Hero Spotlight) */}
+        {continueWatchingList.length > 0 && (
+          <Row
+            title="Continue Watching"
+            customItems={continueWatchingList}
+            isBackdrop={true}
+            isContinueWatching={true}
+          />
+        )}
+
+        {/* StreamVid-Style Colored Topic Cards */}
+        <section className="home_topics_section" aria-label="Browse by topic">
+          <div className="row_header">
+            <div className="row_title_group">
+              <h2 className="row_title">What are you interested in?</h2>
+            </div>
+          </div>
+          <div className="home_topics_row">
+            {HOME_TOPICS.map(({ id, title, sub, path, tone, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                className={`home_topic_card tone_${tone}`}
+                onClick={() => navigate(path)}
+              >
+                <div className="home_topic_text">
+                  <h3>{title}</h3>
+                  <span>{sub} ›</span>
+                </div>
+                <div className="home_topic_art" aria-hidden="true">
+                  <Icon size={28} />
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
         {/* Elevated Genre, Language & Premiere Showcase Block */}
         <section className="home_filter_showcase" aria-label="Quick genre and language filter">
           <div className="home_quick_filters">
@@ -119,42 +156,6 @@ function Home() {
             isLarge={true}
           />
         </section>
-
-        {/* StreamVid-Style Colored Topic Cards */}
-        <section className="home_topics_section" aria-label="Browse by topic">
-          <div className="row_header">
-            <div className="row_title_group">
-              <h2 className="row_title">What are you interested in?</h2>
-            </div>
-          </div>
-          <div className="home_topics_row">
-            {HOME_TOPICS.map(({ id, title, sub, path, tone, Icon }) => (
-              <button
-                key={id}
-                type="button"
-                className={`home_topic_card tone_${tone}`}
-                onClick={() => navigate(path)}
-              >
-                <div className="home_topic_text">
-                  <h3>{title}</h3>
-                  <span>{sub} ›</span>
-                </div>
-                <div className="home_topic_art" aria-hidden="true">
-                  <Icon size={28} />
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
-        {/* Continue Watching for Active User */}
-        {continueWatchingList.length > 0 && (
-          <Row
-            title="Continue Watching"
-            customItems={continueWatchingList}
-            isBackdrop={true}
-            isContinueWatching={true}
-          />
-        )}
 
         {/* Global Chart-Toppers */}
         <Row
