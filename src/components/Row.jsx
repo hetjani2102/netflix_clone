@@ -71,7 +71,9 @@ function Row({
     setMovies((prev) => prev.filter((m) => m.id !== id));
   };
 
-  if (!movies || movies.length === 0) return null;
+  const visibleMovies = isTop10 ? movies.slice(0, 10) : movies;
+
+  if (!visibleMovies || visibleMovies.length === 0) return null;
 
   return (
     <div className={`stream_row ${isTop10 ? "row_ranked" : ""}`}>
@@ -108,7 +110,7 @@ function Row({
           ref={rowRef}
           onScroll={checkScroll}
         >
-          {movies.map((movie, index) => (
+          {visibleMovies.map((movie, index) => (
             <MovieCard
               key={`${movie.id}-${index}`}
               movie={movie}
