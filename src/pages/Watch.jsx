@@ -47,36 +47,68 @@ import { fetchHealthyStreams } from "../services/backend";
 
 const FALLBACK_EMBED_SERVERS = [
   {
+    id: "cinemaos",
+    shortName: "Server 1: CinemaOS",
+    isEmbed: true,
+    sandboxSupported: false,
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://cinemaos.tech/player/${id}/${s}/${e}`
+        : `https://cinemaos.tech/player/${id}`,
+  },
+  {
+    id: "vidnest",
+    shortName: "Server 2: VidNest",
+    isEmbed: true,
+    sandboxSupported: false,
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://vidnest.fun/tv/${id}/${s}/${e}`
+        : `https://vidnest.fun/movie/${id}`,
+  },
+  {
+    id: "anyembed",
+    shortName: "Server 3: AnyEmbed",
+    isEmbed: true,
+    sandboxSupported: false,
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://anyembed.xyz/embed/tmdb-tv-${id}/${s}/${e}`
+        : `https://anyembed.xyz/embed/tmdb-movie-${id}`,
+  },
+  {
+    id: "vidrock",
+    shortName: "Server 4: VidRock",
+    isEmbed: true,
+    sandboxSupported: false,
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://vidrock.net/tv/${id}/${s}/${e}`
+        : `https://vidrock.net/movie/${id}`,
+  },
+  {
+    id: "mapple",
+    shortName: "Server 5: Mapple",
+    isEmbed: true,
+    sandboxSupported: false,
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://mapple.fun/watch/tv/${id}-${s}-${e}`
+        : `https://mapple.fun/watch/movie/${id}`,
+  },
+  {
     id: "vidsrc-su",
-    shortName: "Server 1: VidSrc",
+    shortName: "Server 6: VidSrc",
+    tvOnly: true,
     isEmbed: true,
     sandboxSupported: false,
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://vidsrc.su/embed/tv/${id}/${s}/${e}`
-        : `https://vidsrc.su/embed/movie/${id}`,
-  },
-  {
-    id: "2embed",
-    shortName: "Server 2: 2Embed",
-    isEmbed: true,
-    sandboxSupported: false,
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`
-        : `https://www.2embed.cc/embed/${id}`,
-  },
-  {
-    id: "autoembed",
-    shortName: "Server 3: AutoEmbed",
-    isEmbed: true,
-    sandboxSupported: false,
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://autoembed.me/tv/tmdb/${id}-${s}-${e}`
-        : `https://autoembed.me/movie/tmdb/${id}`,
+    getUrl: (id, type, s, e) => `https://vidsrc.su/embed/tv/${id}/${s}/${e}`,
   },
 ];
+
+function getDefaultServersForType(mediaType) {
+  return FALLBACK_EMBED_SERVERS.filter((srv) => !srv.tvOnly || mediaType === "tv");
+}
 
 const STATIC_PLAYER_MODES = [
   {
@@ -100,9 +132,9 @@ function Watch() {
   const seasonParam = Number(searchParams.get("season")) || 1;
   const episodeParam = Number(searchParams.get("episode")) || 1;
 
-  const [dynamicServers, setDynamicServers] = useState(FALLBACK_EMBED_SERVERS);
+  const [dynamicServers, setDynamicServers] = useState(() => getDefaultServersForType(type));
   const [checkingServers, setCheckingServers] = useState(false);
-  const [selectedServer, setSelectedServer] = useState("vidsrc-su");
+  const [selectedServer, setSelectedServer] = useState("cinemaos");
   const [reloadNonce, setReloadNonce] = useState(0);
   const [popupShield, setPopupShield] = useState(false);
   const [lightsOff, setLightsOff] = useState(false);
@@ -304,6 +336,8 @@ function Watch() {
 
   useEffect(() => {
     setDismissedNotice(false);
+    setDynamicServers(getDefaultServersForType(type));
+    setSelectedServer("cinemaos");
     setInList(isInWatchlist(id));
     setLiked(isLiked(id));
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -418,11 +452,11 @@ function Watch() {
             return mapped.some((s) => s.id === prev) ? prev : mapped[0].id;
           });
         } else {
-          setDynamicServers(FALLBACK_EMBED_SERVERS);
+          setDynamicServers(getDefaultServersForType(type));
         }
       } catch {
         // Static deployment without /api/streams keeps verified fallback list
-        if (!cancelled) setDynamicServers(FALLBACK_EMBED_SERVERS);
+        if (!cancelled) setDynamicServers(getDefaultServersForType(type));
       } finally {
         if (!cancelled) setCheckingServers(false);
       }
@@ -773,7 +807,7 @@ function Watch() {
                       <button
                         type="button"
                         className="watch_notice_btn"
-                        onClick={() => setSelectedServer("vidsrc-su")}
+                        onClick={() => setSelectedServer(embedServers[0]?.id || "cinemaos")}
                       >
                         Try Stream Server 1
                       </button>

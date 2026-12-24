@@ -2,7 +2,7 @@ import https from "https";
 import axios from "axios";
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
-const CHECK_TIMEOUT_MS = 3200;
+const CHECK_TIMEOUT_MS = 6000;
 const streamCache = new Map();
 
 const ipv4Agent = new https.Agent({
@@ -16,57 +16,55 @@ const MOBILE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
 /**
- * Candidate embed providers already integrated in MoviesHub Pro.
- * Ordered with the most reliable / subtitle-ready providers first.
+ * Curated embed providers verified live in Chromium for movies & TV series,
+ * ordered by instant playback reliability, multi-audio switching, and subtitle support.
  */
 const CANDIDATE_EMBED_PROVIDERS = [
   {
+    id: "cinemaos",
+    name: "CinemaOS",
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://cinemaos.tech/player/${id}/${s}/${e}`
+        : `https://cinemaos.tech/player/${id}`,
+  },
+  {
+    id: "vidnest",
+    name: "VidNest",
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://vidnest.fun/tv/${id}/${s}/${e}`
+        : `https://vidnest.fun/movie/${id}`,
+  },
+  {
+    id: "anyembed",
+    name: "AnyEmbed",
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://anyembed.xyz/embed/tmdb-tv-${id}/${s}/${e}`
+        : `https://anyembed.xyz/embed/tmdb-movie-${id}`,
+  },
+  {
+    id: "vidrock",
+    name: "VidRock",
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://vidrock.net/tv/${id}/${s}/${e}`
+        : `https://vidrock.net/movie/${id}`,
+  },
+  {
+    id: "mapple",
+    name: "Mapple",
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://mapple.fun/watch/tv/${id}-${s}-${e}`
+        : `https://mapple.fun/watch/movie/${id}`,
+  },
+  {
     id: "vidsrc-su",
     name: "VidSrc",
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://vidsrc.su/embed/tv/${id}/${s}/${e}`
-        : `https://vidsrc.su/embed/movie/${id}`,
-  },
-  {
-    id: "vidsrc-me",
-    name: "VidSrc ME",
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}&ds_lang=en`
-        : `https://vidsrc.me/embed/movie?tmdb=${id}&ds_lang=en`,
-  },
-  {
-    id: "vidsrc-cc",
-    name: "VidSrc CC",
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}`
-        : `https://vidsrc.cc/v2/embed/movie/${id}`,
-  },
-  {
-    id: "2embed",
-    name: "2Embed",
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`
-        : `https://www.2embed.cc/embed/${id}`,
-  },
-  {
-    id: "autoembed",
-    name: "AutoEmbed",
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://autoembed.me/tv/tmdb/${id}-${s}-${e}`
-        : `https://autoembed.me/movie/tmdb/${id}`,
-  },
-  {
-    id: "vidsrc-xyz",
-    name: "VidSrc XYZ",
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://vidsrc.xyz/embed/tv?tmdb=${id}&season=${s}&episode=${e}`
-        : `https://vidsrc.xyz/embed/movie?tmdb=${id}`,
+    tvOnly: true,
+    getUrl: (id, type, s, e) => `https://vidsrc.su/embed/tv/${id}/${s}/${e}`,
   },
 ];
 
@@ -183,8 +181,11 @@ export async function resolveHealthyStreams({
   }
 
   const directStreams = getConfiguredDirectStreams(id, safeType, safeSeason, safeEpisode);
+  const eligibleProviders = CANDIDATE_EMBED_PROVIDERS.filter(
+    (provider) => !provider.tvOnly || safeType === "tv"
+  );
   const checks = await Promise.allSettled(
-    CANDIDATE_EMBED_PROVIDERS.map((provider, idx) =>
+    eligibleProviders.map((provider, idx) =>
       probeProvider(provider, id, safeType, safeSeason, safeEpisode, idx, isMobile)
     )
   );
@@ -201,7 +202,7 @@ export async function resolveHealthyStreams({
 
   const payload = {
     ok: true,
-    checkedCount: CANDIDATE_EMBED_PROVIDERS.length,
+    checkedCount: eligibleProviders.length,
     servers,
     cached: false,
   };

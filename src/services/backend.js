@@ -107,7 +107,7 @@ export async function fetchHealthyStreams({
 }) {
   const res = await backendApi.get("/api/streams", {
     params: { id, type, season, episode, mobile: mobile ? 1 : 0 },
-    timeout: 6000,
+    timeout: 7500,
   });
   return res.data;
 }
