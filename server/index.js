@@ -41,7 +41,7 @@ app.use(
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/api/health", (req, res) => {
-  res.json({ ok: true, service: "movieshub-api", database: "sqlite" });
+  res.json({ ok: true, service: "veloxplay-api", database: "sqlite" });
 });
 
 app.use("/api/auth", authRoutes);
@@ -64,5 +64,5 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`MoviesHub API listening on http://localhost:${PORT}`);
+  console.log(`VeloxPlay API listening on http://localhost:${PORT}`);
 });

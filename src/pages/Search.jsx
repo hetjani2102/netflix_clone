@@ -136,7 +136,7 @@ function Search() {
       {/* Results or Suggestions */}
       <div className="search_content_area">
         {loading && (
-          <CinemaLoader message="Searching MoviesHub catalog..." />
+          <CinemaLoader message="Searching VeloxPlay catalog..." />
         )}
 
         {!loading && query && displayedResults.length === 0 && (

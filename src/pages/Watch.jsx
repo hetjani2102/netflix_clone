@@ -21,6 +21,8 @@ import {
   Captions,
   ShieldCheck,
   ShieldOff,
+  ListVideo,
+  X,
   RotateCw as RotateIcon,
 } from "lucide-react";
 import YouTube from "react-youtube";
@@ -125,6 +127,8 @@ function Watch() {
   const [trailerLoaded, setTrailerLoaded] = useState(false);
   const [selectedSeasonView, setSelectedSeasonView] = useState(seasonParam);
   const [episodesList, setEpisodesList] = useState([]);
+  const [episodesDrawerOpen, setEpisodesDrawerOpen] = useState(false);
+  const [drawerTab, setDrawerTab] = useState("episodes"); // episodes | seasons
   const [inList, setInList] = useState(false);
   const [liked, setLiked] = useState(false);
 
@@ -568,6 +572,20 @@ function Watch() {
         </div>
 
         <div className="watch_topbar_actions">
+          {type === "tv" && (
+            <button
+              type="button"
+              className={`watch_action_chip ${episodesDrawerOpen ? "active" : ""}`}
+              onClick={() => {
+                setDrawerTab("episodes");
+                setEpisodesDrawerOpen(true);
+              }}
+              title="Open Episodes & Seasons drawer"
+            >
+              <ListVideo size={15} /> Episodes
+            </button>
+          )}
+
           {activeServerObj.isEmbed && activeServerObj.sandboxSupported !== false && (
             <button
               type="button"
@@ -776,6 +794,11 @@ function Watch() {
               src={activeServerObj.isDirect ? activeServerObj.url : customVideoUrl}
               onToggleFullscreen={handleToggleFullscreen}
               isParentFullscreen={isFullscreen || isExpandedView}
+              showEpisodesButton={type === "tv"}
+              onOpenEpisodes={() => {
+                setDrawerTab("episodes");
+                setEpisodesDrawerOpen(true);
+              }}
               onApplyUrl={(url) => {
                 setCustomVideoUrl(url);
                 showToast("Loaded custom stream URL", "success");
@@ -1086,6 +1109,150 @@ function Watch() {
           </section>
         )}
       </div>
+
+      {/* Slide-Over Episodes & Seasons Drawer (Series) */}
+      {type === "tv" && episodesDrawerOpen && (
+        <div
+          className="watch_ep_drawer_backdrop"
+          onClick={() => setEpisodesDrawerOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Episodes and Seasons"
+        >
+          <aside
+            className="watch_ep_drawer"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="watch_ep_drawer_header">
+              <div className="watch_ep_drawer_tabs">
+                <button
+                  type="button"
+                  className={`watch_ep_drawer_tab ${drawerTab === "episodes" ? "active" : ""}`}
+                  onClick={() => setDrawerTab("episodes")}
+                >
+                  EPISODES
+                </button>
+                <button
+                  type="button"
+                  className={`watch_ep_drawer_tab ${drawerTab === "seasons" ? "active" : ""}`}
+                  onClick={() => setDrawerTab("seasons")}
+                >
+                  SEASONS
+                </button>
+              </div>
+              <button
+                type="button"
+                className="watch_ep_drawer_close"
+                onClick={() => setEpisodesDrawerOpen(false)}
+                aria-label="Close episodes drawer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {drawerTab === "episodes" ? (
+              <div className="watch_ep_drawer_body">
+                {seasons.length > 0 && (
+                  <div className="watch_drawer_season_chips">
+                    {seasons.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        className={`watch_drawer_season_chip ${
+                          selectedSeasonView === s.season_number ? "active" : ""
+                        }`}
+                        onClick={() => setSelectedSeasonView(s.season_number)}
+                      >
+                        S{String(s.season_number).padStart(2, "0")}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <p className="watch_drawer_summary">
+                  Season {selectedSeasonView} • {episodesList.length} episodes
+                </p>
+
+                <div className="watch_drawer_ep_list">
+                  {episodesList.map((ep) => {
+                    const isCurrent =
+                      selectedSeasonView === seasonParam && ep.episode_number === episodeParam;
+                    return (
+                      <button
+                        key={ep.id}
+                        type="button"
+                        className={`watch_drawer_ep_row ${isCurrent ? "active" : ""}`}
+                        onClick={() => {
+                          goToEpisode(selectedSeasonView, ep.episode_number);
+                          setEpisodesDrawerOpen(false);
+                        }}
+                      >
+                        <img
+                          src={
+                            ep.still_path
+                              ? `https://image.tmdb.org/t/p/w300${ep.still_path}`
+                              : media?.backdrop_path
+                              ? `https://image.tmdb.org/t/p/w300${media.backdrop_path}`
+                              : "https://via.placeholder.com/160x90?text=EP"
+                          }
+                          alt={ep.name}
+                          loading="lazy"
+                        />
+                        <div className="watch_drawer_ep_info">
+                          <div className="watch_drawer_ep_head">
+                            <strong>
+                              {String(ep.episode_number).padStart(2, "0")} {ep.name}
+                            </strong>
+                            <span>{ep.runtime ? `${ep.runtime}m` : ""}</span>
+                          </div>
+                          <p>{ep.overview || "Stream this episode."}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <div className="watch_ep_drawer_body">
+                <div className="watch_drawer_ep_list">
+                  {seasons.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className={`watch_drawer_ep_row ${
+                        selectedSeasonView === s.season_number ? "active" : ""
+                      }`}
+                      onClick={() => {
+                        setSelectedSeasonView(s.season_number);
+                        setDrawerTab("episodes");
+                      }}
+                    >
+                      <img
+                        src={
+                          s.poster_path
+                            ? `https://image.tmdb.org/t/p/w200${s.poster_path}`
+                            : media?.poster_path
+                            ? `https://image.tmdb.org/t/p/w200${media.poster_path}`
+                            : "https://via.placeholder.com/120x160?text=Season"
+                        }
+                        alt={s.name}
+                        loading="lazy"
+                      />
+                      <div className="watch_drawer_ep_info">
+                        <div className="watch_drawer_ep_head">
+                          <strong>{s.name || `Season ${s.season_number}`}</strong>
+                          <span>{s.episode_count} eps</span>
+                        </div>
+                        <p>{s.overview || `Browse all episodes in Season ${s.season_number}.`}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+        </div>
+      )}
 
       {!lightsOff && <Footer />}
     </div>

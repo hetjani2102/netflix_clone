@@ -14,6 +14,12 @@ import {
   X,
   Upload,
   Check,
+  Lock,
+  Unlock,
+  PictureInPicture2,
+  Maximize2,
+  Mic,
+  ListVideo,
 } from "lucide-react";
 import { showToast } from "./Toast";
 
@@ -36,6 +42,8 @@ function CustomCinemaPlayer({
   preferredAudioLang = "auto",
   onToggleFullscreen,
   isParentFullscreen,
+  onOpenEpisodes,
+  showEpisodesButton = false,
 }) {
   const videoRef = useRef(null);
   const hlsRef = useRef(null);
@@ -49,9 +57,11 @@ function CustomCinemaPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
+  const [fitMode, setFitMode] = useState("contain"); // contain | cover | fill
 
-  // Settings & Captions Popups
-  const [openMenu, setOpenMenu] = useState(null); // null | "settings" | "captions"
+  // Settings, Audio & Captions Popups
+  const [openMenu, setOpenMenu] = useState(null); // null | "settings" | "captions" | "audio"
   const [settingsSubmenu, setSettingsSubmenu] = useState("main"); // main | quality | speed | picture | audio
   const [captionsTab, setCaptionsTab] = useState("subtitles"); // subtitles | style
 
@@ -290,6 +300,40 @@ function CustomCinemaPlayer({
       ? "contrast(1.12) saturate(1.25) brightness(1.04)"
       : "none";
 
+  const cycleFitMode = () => {
+    setFitMode((prev) => {
+      const next = prev === "contain" ? "cover" : prev === "cover" ? "fill" : "contain";
+      const label = next === "contain" ? "Fit" : next === "cover" ? "Zoom" : "Stretch";
+      showToast(`Screen Fit: ${label}`, "info");
+      return next;
+    });
+  };
+
+  const togglePiP = async () => {
+    const v = videoRef.current;
+    if (!v) return;
+    try {
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+      } else if (document.pictureInPictureEnabled && v.requestPictureInPicture) {
+        await v.requestPictureInPicture();
+      } else {
+        showToast("Picture-in-Picture is not supported in this browser", "info");
+      }
+    } catch {
+      showToast("Play video first to use Picture-in-Picture", "info");
+    }
+  };
+
+  const activeAudioObj = audioTracks.find((t) => t.id === activeAudioIndex);
+  const activeAudioShort = (
+    activeAudioObj?.lang ||
+    activeAudioObj?.label ||
+    "AUD"
+  )
+    .slice(0, 3)
+    .toUpperCase();
+
   const handleUrlSubmit = (e) => {
     e.preventDefault();
     if (inputUrl.trim() && onApplyUrl) {
@@ -303,13 +347,15 @@ function CustomCinemaPlayer({
         <video
           ref={videoRef}
           playsInline
-          onClick={togglePlay}
+          onClick={() => {
+            if (!isLocked) togglePlay();
+          }}
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
           onTimeUpdate={() => setCurrentTime(videoRef.current?.currentTime || 0)}
           onLoadedMetadata={() => setDuration(videoRef.current?.duration || 0)}
           className="cinema_html5_video"
-          style={{ filter: pictureFilter }}
+          style={{ filter: pictureFilter, objectFit: fitMode }}
         >
           {subtitleTrackUrl && (
             <track
@@ -609,75 +655,182 @@ function CustomCinemaPlayer({
           </div>
         )}
 
-        {/* Bottom Custom Control Bar */}
-        <div className="cinema_controls_overlay">
-          <input
-            type="range"
-            min="0"
-            max={duration || 100}
-            value={currentTime}
-            onChange={handleSeek}
-            className="cinema_seek_bar"
-          />
+        {/* Screen Lock Toggle (Left Edge) */}
+        <button
+          type="button"
+          className={`cinema_lock_btn ${isLocked ? "locked" : ""}`}
+          onClick={() => {
+            setIsLocked((l) => !l);
+            setOpenMenu(null);
+          }}
+          title={isLocked ? "Unlock player controls" : "Lock screen controls"}
+          aria-label={isLocked ? "Unlock player controls" : "Lock screen controls"}
+        >
+          {isLocked ? <Unlock size={16} /> : <Lock size={16} />}
+          {isLocked && <span>Unlock</span>}
+        </button>
 
-          <div className="cinema_controls_row">
-            <div className="cinema_controls_left">
-              <button type="button" className="cinema_ctrl_btn" onClick={togglePlay}>
-                {isPlaying ? <Pause size={18} /> : <Play size={18} fill="currentColor" />}
+        {/* Dedicated Audio Popover */}
+        {!isLocked && openMenu === "audio" && (
+          <div className="cinema_popup_card" onClick={(e) => e.stopPropagation()}>
+            <div className="cinema_popup_header">
+              <h4>AUDIO</h4>
+              <button
+                type="button"
+                className="cinema_popup_close"
+                onClick={() => setOpenMenu(null)}
+              >
+                <X size={16} />
               </button>
-
-              <button type="button" className="cinema_ctrl_btn" onClick={toggleMute}>
-                {isMuted || volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
-              </button>
-
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={isMuted ? 0 : volume}
-                onChange={handleVolume}
-                className="cinema_vol_slider"
-              />
-
-              <span className="cinema_time_display">
-                {formatTime(currentTime)} / {formatTime(duration)}
-              </span>
             </div>
-
-            <div className="cinema_controls_right">
+            <div className="cinema_popup_list">
               <button
                 type="button"
-                className={`cinema_ctrl_btn ${openMenu === "captions" ? "active" : ""}`}
-                onClick={() => setOpenMenu(openMenu === "captions" ? null : "captions")}
-                title="Captions"
+                className="cinema_popup_row"
+                onClick={() => setAudioBoost((b) => !b)}
               >
-                <Captions size={18} />
+                <span>Dialogue Boost</span>
+                <span className={`cinema_popup_pill ${audioBoost ? "on" : ""}`}>
+                  {audioBoost ? "ON" : "OFF"}
+                </span>
               </button>
-
-              <button
-                type="button"
-                className={`cinema_ctrl_btn ${openMenu === "settings" ? "active" : ""}`}
-                onClick={() => {
-                  setSettingsSubmenu("main");
-                  setOpenMenu(openMenu === "settings" ? null : "settings");
-                }}
-                title="Settings"
-              >
-                <Settings size={18} />
-              </button>
-
-              <button
-                type="button"
-                className="cinema_ctrl_btn"
-                onClick={toggleFullscreen}
-                title="Fullscreen (Landscape)"
-              >
-                {isParentFullscreen || isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
-              </button>
+              <div className="cinema_popup_section_label">TRACKS</div>
+              {audioTracks.length > 0 ? (
+                audioTracks.map((track, idx) => (
+                  <button
+                    key={track.id}
+                    type="button"
+                    className={`cinema_popup_option ${activeAudioIndex === idx ? "active" : ""}`}
+                    onClick={() => {
+                      if (hlsRef.current) hlsRef.current.audioTrack = idx;
+                      setActiveAudioIndex(idx);
+                      setOpenMenu(null);
+                    }}
+                  >
+                    <span>{track.label}</span>
+                    {activeAudioIndex === idx && <Check size={15} />}
+                  </button>
+                ))
+              ) : (
+                <p style={{ fontSize: "12px", color: "var(--text-secondary)", padding: "8px 10px", margin: 0 }}>
+                  Default single audio track. Load a multi-audio .m3u8 playlist to switch tracks.
+                </p>
+              )}
             </div>
           </div>
-        </div>
+        )}
+
+        {/* Bottom Custom Control Bar */}
+        {!isLocked && (
+          <div className="cinema_controls_overlay">
+            <input
+              type="range"
+              min="0"
+              max={duration || 100}
+              value={currentTime}
+              onChange={handleSeek}
+              className="cinema_seek_bar"
+            />
+
+            <div className="cinema_controls_row">
+              <div className="cinema_controls_left">
+                <button type="button" className="cinema_ctrl_btn" onClick={togglePlay}>
+                  {isPlaying ? <Pause size={18} /> : <Play size={18} fill="currentColor" />}
+                </button>
+
+                <button type="button" className="cinema_ctrl_btn" onClick={toggleMute}>
+                  {isMuted || volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
+                </button>
+
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={isMuted ? 0 : volume}
+                  onChange={handleVolume}
+                  className="cinema_vol_slider"
+                />
+
+                <span className="cinema_time_display">
+                  {formatTime(currentTime)} / {formatTime(duration)}
+                </span>
+              </div>
+
+              <div className="cinema_controls_right">
+                <button
+                  type="button"
+                  className="cinema_ctrl_btn cinema_desktop_ctrl"
+                  onClick={togglePiP}
+                  title="Picture in Picture"
+                >
+                  <PictureInPicture2 size={17} />
+                </button>
+
+                <button
+                  type="button"
+                  className="cinema_ctrl_btn cinema_desktop_ctrl"
+                  onClick={cycleFitMode}
+                  title={`Screen Fit (${fitMode})`}
+                >
+                  <Maximize2 size={16} />
+                </button>
+
+                {showEpisodesButton && onOpenEpisodes && (
+                  <button
+                    type="button"
+                    className="cinema_ctrl_pill cinema_episodes_pill"
+                    onClick={onOpenEpisodes}
+                    title="Open Episodes Drawer"
+                  >
+                    <ListVideo size={14} />
+                    <span>Episodes</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className={`cinema_ctrl_pill ${openMenu === "audio" ? "active" : ""}`}
+                  onClick={() => setOpenMenu(openMenu === "audio" ? null : "audio")}
+                  title="Audio Tracks"
+                >
+                  <Mic size={13} />
+                  <span>{activeAudioShort}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`cinema_ctrl_btn ${openMenu === "captions" ? "active" : ""}`}
+                  onClick={() => setOpenMenu(openMenu === "captions" ? null : "captions")}
+                  title="Captions"
+                >
+                  <Captions size={18} />
+                </button>
+
+                <button
+                  type="button"
+                  className={`cinema_ctrl_btn ${openMenu === "settings" ? "active" : ""}`}
+                  onClick={() => {
+                    setSettingsSubmenu("main");
+                    setOpenMenu(openMenu === "settings" ? null : "settings");
+                  }}
+                  title="Settings"
+                >
+                  <Settings size={18} />
+                </button>
+
+                <button
+                  type="button"
+                  className="cinema_ctrl_btn"
+                  onClick={toggleFullscreen}
+                  title="Fullscreen (Landscape)"
+                >
+                  {isParentFullscreen || isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <form className="custom_url_bar" onSubmit={handleUrlSubmit}>

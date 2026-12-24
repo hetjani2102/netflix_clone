@@ -14,7 +14,7 @@ class ErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, info) {
-    console.error("MoviesHub ErrorBoundary caught:", error, info);
+    console.error("VeloxPlay ErrorBoundary caught:", error, info);
   }
 
   handleRecover = () => {

@@ -37,8 +37,8 @@ function Login() {
 
       <header className="landing_header">
         <Link to="/home" className="ott_logo">
-          <span className="logo_accent">MOVIES</span>HUB
-          <span className="logo_tag">PRO</span>
+          <span className="logo_accent">VELOX</span>PLAY
+          <span className="logo_tag">HD</span>
         </Link>
 
         <Link to="/home" className="landing_nav_cta">

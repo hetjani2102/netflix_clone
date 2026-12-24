@@ -8,8 +8,8 @@ export default function Footer() {
         <div className="footer_top_row">
           <div className="footer_brand_block">
             <Link to="/home" className="ott_logo">
-              <span className="logo_accent">MOVIES</span>HUB
-              <span className="logo_tag">PRO</span>
+              <span className="logo_accent">VELOX</span>PLAY
+              <span className="logo_tag">HD</span>
             </Link>
             <p className="footer_tagline">
               Stream movies and series seamlessly with multi-server playback.
@@ -28,7 +28,7 @@ export default function Footer() {
 
         <div className="footer_bottom_row">
           <p className="footer_copyright">
-            © {new Date().getFullYear()} MoviesHub Pro • Movie &amp; TV metadata provided by TMDB.
+            © {new Date().getFullYear()} VeloxPlay • Movie &amp; TV metadata provided by TMDB.
           </p>
         </div>
       </div>
