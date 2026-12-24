@@ -9,7 +9,6 @@ export default function Footer() {
           <div className="footer_brand_block">
             <Link to="/home" className="ott_logo">
               <span className="logo_accent">VELOX</span>PLAY
-              <span className="logo_tag">HD</span>
             </Link>
             <p className="footer_tagline">
               Stream movies and series seamlessly with multi-server playback.

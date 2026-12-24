@@ -79,7 +79,6 @@ function Navbar() {
       <div className="navbar_left">
         <Link to="/home" className="ott_logo">
           <span className="logo_accent">VELOX</span>PLAY
-          <span className="logo_tag">HD</span>
         </Link>
 
         <div className="ott_nav_links">

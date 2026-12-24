@@ -17,7 +17,6 @@ export default function CinemaLoader({
 
         <div className="cinema_loader_brand">
           <span className="logo_accent">VELOX</span>PLAY
-          <span className="logo_tag">HD</span>
         </div>
 
         <p className="cinema_loader_text">{message}</p>
