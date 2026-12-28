@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import {
   Search,
   ChevronDown,
@@ -20,15 +20,15 @@ import SearchSuggestions from "./SearchSuggestions";
 import BrandLogo from "./BrandLogo";
 
 const HEADER_CATEGORIES = [
-  { name: "Action & Adventure", path: "/movies?genre=28", tag: "Popular", icon: Zap },
-  { name: "Sci-Fi & Cyberpunk", path: "/movies?genre=878", tag: "4K UHD", icon: Compass },
-  { name: "Spotlight Hits", path: "/popular", tag: "Trending", icon: Sparkles },
+  { name: "Action & Thrillers", path: "/topic/action", tag: "Popular", icon: Zap },
+  { name: "Sci-Fi & Future", path: "/topic/scifi", tag: "4K UHD", icon: Compass },
+  { name: "Binge Dramas", path: "/topic/drama", tag: "Series", icon: ShieldAlert },
+  { name: "Smart Comedy", path: "/topic/comedy", tag: "Laughs", icon: Smile },
+  { name: "Horror & Dark", path: "/topic/horror", tag: "Dark", icon: Flame },
+  { name: "Romance Stories", path: "/topic/romance", tag: "Stories", icon: Heart },
   { name: "Animation & Anime", path: "/movies?genre=16", tag: "Family", icon: Film },
-  { name: "Crime & Thrillers", path: "/tv?genre=80", tag: "18+ Noir", icon: ShieldAlert },
   { name: "Docuseries & Nature", path: "/movies?genre=99", tag: "Reality", icon: Globe },
-  { name: "Comedies", path: "/movies?genre=35", tag: "Laughs", icon: Smile },
-  { name: "Horrors & Chills", path: "/movies?genre=27", tag: "Dark", icon: Flame },
-  { name: "Romance & Drama", path: "/movies?genre=10749", tag: "Stories", icon: Heart },
+  { name: "Spotlight Hits", path: "/popular", tag: "Trending", icon: Sparkles },
 ];
 
 function Navbar() {
@@ -40,6 +40,11 @@ function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const isCategoryRoute =
+    location.pathname.startsWith("/topic") ||
+    ((location.pathname === "/movies" || location.pathname === "/tv") &&
+      location.search.includes("genre="));
   const searchInputRef = useRef(null);
   const searchContainerRef = useRef(null);
   const categoriesRef = useRef(null);
@@ -99,7 +104,9 @@ function Navbar() {
           <div className="nav_categories_wrapper" ref={categoriesRef}>
             <button
               type="button"
-              className={`nav_item nav_categories_btn ${categoriesOpen ? "active" : ""}`}
+              className={`nav_item nav_categories_btn ${
+                categoriesOpen || isCategoryRoute ? "active" : ""
+              }`}
               onClick={() => setCategoriesOpen(!categoriesOpen)}
             >
               <span>Categories</span>

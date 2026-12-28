@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Globe } from "lucide-react";
+import { Globe, Film, Tv } from "lucide-react";
 import Navbar from "../components/Navbar";
 import CinemaLoader from "../components/Loader";
 import MovieCard from "../components/MovieCard";
@@ -35,12 +35,19 @@ const TV_GENRES = [
   { id: 10768, name: "War & Politics" },
 ];
 
+const SORT_OPTIONS = [
+  { id: "popularity.desc", label: "Most Popular" },
+  { id: "vote_average.desc", label: "Top Rated" },
+  { id: "newest", label: "Newest" },
+];
+
 function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
   const [searchParams] = useSearchParams();
   const genreParam = searchParams.get("genre");
   const langParam = searchParams.get("lang");
   const [selectedGenre, setSelectedGenre] = useState(genreParam || "all");
   const [selectedLang, setSelectedLang] = useState(langParam || "all");
+  const [sortBy, setSortBy] = useState("popularity.desc");
   const [gridItems, setGridItems] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -54,10 +61,14 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
       setSelectedGenre("all");
     }
     setSelectedLang(langParam || "all");
+    setSortBy("popularity.desc");
     setPage(1);
   }, [genreParam, langParam, type]);
 
   const genres = type === "tv" ? TV_GENRES : MOVIE_GENRES;
+  const activeGenreName =
+    genres.find((g) => String(g.id) === String(selectedGenre))?.name || "All Genres";
+  const HeaderIcon = type === "tv" ? Tv : Film;
 
   useEffect(() => {
     let cancelled = false;
@@ -67,11 +78,20 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
       else setLoadingMore(true);
 
       try {
+        const useDiscover =
+          selectedGenre !== "all" || selectedLang !== "all" || sortBy !== "popularity.desc";
         let endpoint = `/${type}/popular?api_key=${API_KEY}&page=${page}`;
-        if (selectedGenre !== "all" || selectedLang !== "all") {
+        if (useDiscover) {
           const genreQ = selectedGenre !== "all" ? `&with_genres=${selectedGenre}` : "";
           const langQ = selectedLang !== "all" ? `&with_original_language=${selectedLang}` : "";
-          endpoint = `/discover/${type}?api_key=${API_KEY}${genreQ}${langQ}&sort_by=popularity.desc&page=${page}`;
+          const sortField =
+            sortBy === "newest"
+              ? type === "tv"
+                ? "first_air_date.desc"
+                : "primary_release_date.desc"
+              : sortBy;
+          const voteFloor = sortBy === "vote_average.desc" ? "&vote_count.gte=150" : "";
+          endpoint = `/discover/${type}?api_key=${API_KEY}${genreQ}${langQ}&sort_by=${sortField}${voteFloor}&page=${page}`;
         }
         const res = await api.get(endpoint);
         if (cancelled) return;
@@ -99,7 +119,7 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
     return () => {
       cancelled = true;
     };
-  }, [type, selectedGenre, selectedLang, page]);
+  }, [type, selectedGenre, selectedLang, sortBy, page]);
 
   const handleGenreSelect = (genreId) => {
     setSelectedGenre(genreId);
@@ -116,30 +136,48 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
       <Navbar />
       <ToastContainer />
 
-      {/* Category Header */}
-      <div className="category_header_bar">
-        <div className="category_title_group">
-          <h1>{pageTitle}</h1>
-          <div className="genre_dropdown_wrapper">
-            <select
-              value={selectedGenre}
-              onChange={(e) => handleGenreSelect(e.target.value)}
-              className="genre_select_dropdown"
-            >
-              {genres.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
+      {/* Sleek Editorial Category Header */}
+      <header className="category_editorial_header">
+        <div className="category_editorial_top">
+          <div className="category_title_lead">
+            <div className="category_icon_tile tone_teal" aria-hidden="true">
+              <HeaderIcon size={24} />
+            </div>
+            <div className="category_title_copy">
+              <h1>
+                {selectedGenre !== "all" ? `${activeGenreName} ${pageTitle}` : pageTitle}
+              </h1>
+              <p>
+                {type === "tv"
+                  ? "Browse binge-worthy series across genres and languages with instant multi-server streaming."
+                  : "Explore trending blockbusters, timeless classics, and regional cinema across every genre."}
+              </p>
+            </div>
+          </div>
+
+          <div className="topic_sort_group">
+            {SORT_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className={`filter_pill ${sortBy === opt.id ? "active" : ""}`}
+                onClick={() => {
+                  setSortBy(opt.id);
+                  setPage(1);
+                }}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Quick Genre Pills */}
+        {/* Genre Pills */}
         <div className="genre_pills_bar">
-          {genres.slice(0, 7).map((g) => (
+          {genres.map((g) => (
             <button
               key={g.id}
+              type="button"
               className={`genre_pill_btn ${selectedGenre == g.id ? "active" : ""}`}
               onClick={() => handleGenreSelect(g.id)}
             >
@@ -149,7 +187,7 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
         </div>
 
         {/* Language Filter Pills */}
-        <div className="lang_pills_bar">
+        <div className="home_lang_filters" style={{ padding: 0, margin: 0 }}>
           <span className="home_lang_label">
             <Globe size={14} /> Language
           </span>
@@ -166,7 +204,7 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
             ))}
           </div>
         </div>
-      </div>
+      </header>
 
       {/* Content Grid */}
       <div className="category_grid_section">

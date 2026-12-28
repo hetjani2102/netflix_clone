@@ -6989,148 +6989,113 @@ h1, h2, h3, .banner_title, .details_title, .landing_title, .row_title, .ott_logo
 }
 
 /* ==========================================================================
-   DEDICATED TOPIC PAGES (/topic/:slug)
+   UNIFIED CATEGORY & TOPIC PAGES (TopicPage, BrowseCategory, Popular)
    ========================================================================== */
 
 .topic_page {
   min-height: 100vh;
   background: var(--bg-primary);
   color: var(--text-primary);
+  padding-top: 94px;
   padding-bottom: 60px;
 }
 
-.topic_hero_banner {
-  position: relative;
-  margin-top: 72px;
-  width: 100%;
-  min-height: 58vh;
-  background-color: #0b0e17;
-  background-size: cover;
-  background-position: center top;
-  display: flex;
-  align-items: flex-end;
-  padding: 40px 4% 34px;
-  overflow: hidden;
-}
-
-.topic_hero_vignette {
-  position: absolute;
-  inset: 0;
+.category_editorial_header {
+  margin: 0 4% 24px;
+  padding: 26px 28px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   background:
-    linear-gradient(to bottom, #090a0f 0%, transparent 16%),
-    radial-gradient(circle at 82% 24%, var(--topic-glow, rgba(229, 9, 20, 0.28)), transparent 55%),
-    linear-gradient(
-      to right,
-      rgba(9, 10, 15, 0.96) 0%,
-      rgba(9, 10, 15, 0.82) 48%,
-      rgba(9, 10, 15, 0.35) 100%
-    ),
-    linear-gradient(to top, #090a0f 0%, rgba(9, 10, 15, 0.65) 28%, transparent 72%);
-  pointer-events: none;
-}
-
-.topic_hero_inner {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 1320px;
-  margin: 0 auto;
+    radial-gradient(circle at 92% 18%, var(--topic-glow, rgba(229, 9, 20, 0.2)), transparent 52%),
+    linear-gradient(135deg, rgba(16, 20, 32, 0.94) 0%, rgba(10, 12, 18, 0.98) 100%);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
-.topic_hero_top_bar {
+.category_editorial_top {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 18px;
 }
 
-.topic_hub_badge {
-  display: inline-flex;
+.category_title_lead {
+  display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  gap: 16px;
+  min-width: 0;
 }
 
-.topic_hub_badge.tone_teal,
+.category_icon_tile {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+.category_icon_tile.tone_teal,
 .topic_switch_pill.tone_teal.active {
   background: linear-gradient(135deg, #0f766e 0%, #e50914 100%);
 }
-.topic_hub_badge.tone_ocean,
+.category_icon_tile.tone_ocean,
 .topic_switch_pill.tone_ocean.active {
   background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
 }
-.topic_hub_badge.tone_indigo,
+.category_icon_tile.tone_indigo,
 .topic_switch_pill.tone_indigo.active {
   background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%);
 }
-.topic_hub_badge.tone_amber,
+.category_icon_tile.tone_amber,
 .topic_switch_pill.tone_amber.active {
   background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
 }
-.topic_hub_badge.tone_crimson,
+.category_icon_tile.tone_crimson,
 .topic_switch_pill.tone_crimson.active {
   background: linear-gradient(135deg, #9f1239 0%, #e11d48 100%);
 }
-.topic_hub_badge.tone_rose,
+.category_icon_tile.tone_rose,
 .topic_switch_pill.tone_rose.active {
   background: linear-gradient(135deg, #86198f 0%, #db2777 100%);
 }
 
-.topic_hero_heading {
-  font-size: clamp(28px, 4vw, 46px);
-  font-weight: 700;
-  line-height: 1.1;
-  margin: 0;
-  letter-spacing: -0.5px;
-  color: #ffffff;
+.category_title_copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
 }
 
-.topic_hero_tagline {
-  font-size: 15px;
-  line-height: 1.55;
-  color: #cbd5e1;
+.category_title_copy h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.4px;
+  color: #ffffff;
+  margin: 0;
+}
+
+.category_title_copy p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #94a3b8;
   max-width: 640px;
   margin: 0;
 }
 
-.topic_featured_callout {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px 16px;
-  background: rgba(15, 19, 29, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
-  max-width: 660px;
-}
-
-.topic_featured_meta {
+.category_top_actions {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 10px;
-  font-size: 13.5px;
-  color: #f8fafc;
-}
-
-.topic_featured_tag {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: var(--topic-accent, #ef4444);
-  background: rgba(255, 255, 255, 0.08);
-  padding: 3px 8px;
-  border-radius: 999px;
+  flex-wrap: wrap;
 }
 
 .topic_switcher_strip {
@@ -7139,7 +7104,7 @@ h1, h2, h3, .banner_title, .details_title, .landing_title, .row_title, .ott_logo
   gap: 8px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
 .topic_switcher_strip::-webkit-scrollbar {
@@ -7153,8 +7118,8 @@ h1, h2, h3, .banner_title, .details_title, .landing_title, .row_title, .ott_logo
   flex-shrink: 0;
   padding: 8px 14px;
   border-radius: 999px;
-  background: rgba(15, 19, 29, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(9, 12, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   color: #cbd5e1;
   font-size: 12.5px;
   font-weight: 600;
@@ -7163,7 +7128,7 @@ h1, h2, h3, .banner_title, .details_title, .landing_title, .row_title, .ott_logo
 
 .topic_switch_pill:hover {
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.28);
   transform: translateY(-1px);
 }
 
@@ -7177,7 +7142,7 @@ h1, h2, h3, .banner_title, .details_title, .landing_title, .row_title, .ott_logo
   display: flex;
   flex-direction: column;
   gap: 34px;
-  margin-top: 24px;
+  margin-top: 12px;
 }
 
 .topic_catalog_section {
@@ -7224,14 +7189,6 @@ h1, h2, h3, .banner_title, .details_title, .landing_title, .row_title, .ott_logo
   gap: 6px;
 }
 
-.topic_filters_row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
 .topic_sort_group {
   display: flex;
   align-items: center;
@@ -7244,9 +7201,8 @@ h1, h2, h3, .banner_title, .details_title, .landing_title, .row_title, .ott_logo
     padding-bottom: 96px;
   }
 
-  .topic_hero_banner {
-    min-height: 440px;
-    padding: 28px 4% 26px;
+  .category_editorial_header {
+    padding: 20px;
   }
 
   .topic_catalog_header {
@@ -7255,28 +7211,35 @@ h1, h2, h3, .banner_title, .details_title, .landing_title, .row_title, .ott_logo
 }
 
 @media (max-width: 640px) {
-  .topic_hero_banner {
-    margin-top: 64px;
-    min-height: 360px;
-    padding: 20px 16px 22px;
+  .topic_page,
+  .ott_category_page,
+  .ott_popular_page {
+    padding-top: 78px;
   }
 
-  .topic_hero_heading {
-    font-size: 24px;
+  .category_editorial_header {
+    margin: 0 14px 18px;
+    padding: 16px;
+    border-radius: 14px;
+    gap: 14px;
   }
 
-  .topic_hero_tagline {
-    font-size: 13px;
+  .category_title_lead {
+    gap: 12px;
   }
 
-  .topic_featured_callout {
-    padding: 12px;
-    gap: 10px;
+  .category_icon_tile {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
   }
 
-  .topic_featured_meta {
+  .category_title_copy h1 {
+    font-size: 21px;
+  }
+
+  .category_title_copy p {
     font-size: 12.5px;
-    gap: 7px;
   }
 
   .topic_switch_pill {
@@ -7285,7 +7248,7 @@ h1, h2, h3, .banner_title, .details_title, .landing_title, .row_title, .ott_logo
   }
 
   .topic_catalog_section {
-    padding: 24px 16px 8px;
+    padding: 22px 14px 8px;
     gap: 14px;
   }
 
