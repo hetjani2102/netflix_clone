@@ -47,14 +47,14 @@ import { fetchHealthyStreams } from "../services/backend";
 
 const FALLBACK_EMBED_SERVERS = [
   {
-    id: "cinemaos",
-    shortName: "Server 1: CinemaOS",
+    id: "anyembed",
+    shortName: "Server 1: AnyEmbed",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
       type === "tv"
-        ? `https://cinemaos.tech/player/${id}/${s}/${e}`
-        : `https://cinemaos.tech/player/${id}`,
+        ? `https://anyembed.xyz/embed/tmdb-tv-${id}/${s}/${e}`
+        : `https://anyembed.xyz/embed/tmdb-movie-${id}`,
   },
   {
     id: "vidnest",
@@ -67,18 +67,8 @@ const FALLBACK_EMBED_SERVERS = [
         : `https://vidnest.fun/movie/${id}`,
   },
   {
-    id: "anyembed",
-    shortName: "Server 3: AnyEmbed",
-    isEmbed: true,
-    sandboxSupported: false,
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://anyembed.xyz/embed/tmdb-tv-${id}/${s}/${e}`
-        : `https://anyembed.xyz/embed/tmdb-movie-${id}`,
-  },
-  {
     id: "vidrock",
-    shortName: "Server 4: VidRock",
+    shortName: "Server 3: VidRock",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -87,18 +77,8 @@ const FALLBACK_EMBED_SERVERS = [
         : `https://vidrock.net/movie/${id}`,
   },
   {
-    id: "mapple",
-    shortName: "Server 5: Mapple",
-    isEmbed: true,
-    sandboxSupported: false,
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://mapple.fun/watch/tv/${id}-${s}-${e}`
-        : `https://mapple.fun/watch/movie/${id}`,
-  },
-  {
     id: "vidsrc-su",
-    shortName: "Server 6: VidSrc",
+    shortName: "Server 4: VidSrc",
     tvOnly: true,
     isEmbed: true,
     sandboxSupported: false,
@@ -134,7 +114,7 @@ function Watch() {
 
   const [dynamicServers, setDynamicServers] = useState(() => getDefaultServersForType(type));
   const [checkingServers, setCheckingServers] = useState(false);
-  const [selectedServer, setSelectedServer] = useState("cinemaos");
+  const [selectedServer, setSelectedServer] = useState("anyembed");
   const [reloadNonce, setReloadNonce] = useState(0);
   const [popupShield, setPopupShield] = useState(false);
   const [lightsOff, setLightsOff] = useState(false);
@@ -337,7 +317,7 @@ function Watch() {
   useEffect(() => {
     setDismissedNotice(false);
     setDynamicServers(getDefaultServersForType(type));
-    setSelectedServer("cinemaos");
+    setSelectedServer("anyembed");
     setInList(isInWatchlist(id));
     setLiked(isLiked(id));
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -826,7 +806,7 @@ function Watch() {
                       <button
                         type="button"
                         className="watch_notice_btn"
-                        onClick={() => setSelectedServer(embedServers[0]?.id || "cinemaos")}
+                        onClick={() => setSelectedServer(embedServers[0]?.id || "anyembed")}
                       >
                         Try Stream Server 1
                       </button>

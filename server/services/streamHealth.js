@@ -16,17 +16,17 @@ const MOBILE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
 /**
- * Curated embed providers verified live in Chromium for movies & TV series,
- * ordered by instant playback reliability, multi-audio switching, and subtitle support.
+ * Curated embed providers verified playing on Laptop, Tablet, AND Mobile (390x844)
+ * for movies & TV series, ordered by cross-device reliability and subtitle support.
  */
 const CANDIDATE_EMBED_PROVIDERS = [
   {
-    id: "cinemaos",
-    name: "CinemaOS",
+    id: "anyembed",
+    name: "AnyEmbed",
     getUrl: (id, type, s, e) =>
       type === "tv"
-        ? `https://cinemaos.tech/player/${id}/${s}/${e}`
-        : `https://cinemaos.tech/player/${id}`,
+        ? `https://anyembed.xyz/embed/tmdb-tv-${id}/${s}/${e}`
+        : `https://anyembed.xyz/embed/tmdb-movie-${id}`,
   },
   {
     id: "vidnest",
@@ -37,28 +37,12 @@ const CANDIDATE_EMBED_PROVIDERS = [
         : `https://vidnest.fun/movie/${id}`,
   },
   {
-    id: "anyembed",
-    name: "AnyEmbed",
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://anyembed.xyz/embed/tmdb-tv-${id}/${s}/${e}`
-        : `https://anyembed.xyz/embed/tmdb-movie-${id}`,
-  },
-  {
     id: "vidrock",
     name: "VidRock",
     getUrl: (id, type, s, e) =>
       type === "tv"
         ? `https://vidrock.net/tv/${id}/${s}/${e}`
         : `https://vidrock.net/movie/${id}`,
-  },
-  {
-    id: "mapple",
-    name: "Mapple",
-    getUrl: (id, type, s, e) =>
-      type === "tv"
-        ? `https://mapple.fun/watch/tv/${id}-${s}-${e}`
-        : `https://mapple.fun/watch/movie/${id}`,
   },
   {
     id: "vidsrc-su",

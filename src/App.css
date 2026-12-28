@@ -3827,6 +3827,10 @@ button {
   .toast_container {
     bottom: 78px;
   }
+
+  .watch_theater_page {
+    padding-bottom: 100px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -3863,6 +3867,24 @@ button {
     width: auto;
     max-width: none;
     min-width: 0;
+  }
+
+  .ott_search_container.always_visible.open {
+    position: fixed;
+    top: 11px;
+    left: 12px;
+    right: 58px;
+    z-index: 1005;
+    padding: 5px 12px;
+  }
+
+  .ott_search_container.always_visible.open form {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ott_search_container.always_visible.open .search_input {
+    width: 100%;
   }
 
   .search_suggest_dropdown {
