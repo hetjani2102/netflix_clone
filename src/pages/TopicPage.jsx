@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { Globe, Film, Tv } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Row from "../components/Row";
@@ -9,7 +9,7 @@ import Footer from "../components/Footer";
 import ToastContainer from "../components/Toast";
 import api from "../services/api";
 import { API_KEY } from "../services/requests";
-import { STREAM_TOPICS, getTopicBySlug } from "../data/topics";
+import { getTopicBySlug } from "../data/topics";
 import { STREAM_LANGUAGES } from "../utils/languages";
 
 const SORT_OPTIONS = [
@@ -20,7 +20,6 @@ const SORT_OPTIONS = [
 
 export default function TopicPage() {
   const { slug } = useParams();
-  const navigate = useNavigate();
   const topic = getTopicBySlug(slug);
   const TopicIcon = topic.Icon;
 
@@ -140,22 +139,6 @@ export default function TopicPage() {
             </div>
           </div>
         </div>
-
-        {/* Topic Switcher Tabs */}
-        <nav className="topic_switcher_strip" aria-label="Switch category">
-          {STREAM_TOPICS.map(({ slug: tSlug, title, tone, Icon }) => (
-            <button
-              key={tSlug}
-              type="button"
-              className={`topic_switch_pill tone_${tone} ${
-                tSlug === topic.slug ? "active" : ""
-              }`}
-              onClick={() => navigate(`/topic/${tSlug}`)}
-            >
-              <Icon size={14} /> {title}
-            </button>
-          ))}
-        </nav>
       </header>
 
       {/* Topic-Specific Curated Carousels */}

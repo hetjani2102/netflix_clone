@@ -1,16 +1,12 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
 import { Sparkles } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Row from "../components/Row";
 import Footer from "../components/Footer";
 import ToastContainer from "../components/Toast";
 import requests from "../services/requests";
-import { STREAM_TOPICS } from "../data/topics";
 
 function Popular() {
-  const navigate = useNavigate();
-
   return (
     <div className="ott_popular_page">
       <Navbar />
@@ -30,19 +26,6 @@ function Popular() {
             </div>
           </div>
         </div>
-
-        <nav className="topic_switcher_strip" aria-label="Explore topic hubs">
-          {STREAM_TOPICS.map(({ slug, title, tone, Icon }) => (
-            <button
-              key={slug}
-              type="button"
-              className={`topic_switch_pill tone_${tone}`}
-              onClick={() => navigate(`/topic/${slug}`)}
-            >
-              <Icon size={14} /> {title}
-            </button>
-          ))}
-        </nav>
       </header>
 
       <div className="ott_rows_container">

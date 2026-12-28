@@ -172,19 +172,21 @@ function BrowseCategory({ type = "movie", pageTitle = "Movies" }) {
           </div>
         </div>
 
-        {/* Genre Pills */}
-        <div className="genre_pills_bar">
-          {genres.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              className={`genre_pill_btn ${selectedGenre == g.id ? "active" : ""}`}
-              onClick={() => handleGenreSelect(g.id)}
-            >
-              {g.name}
-            </button>
-          ))}
-        </div>
+        {/* Genre Pills (only shown when browsing the full Movies/TV catalog, not a locked category) */}
+        {!genreParam && (
+          <div className="genre_pills_bar">
+            {genres.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                className={`genre_pill_btn ${selectedGenre == g.id ? "active" : ""}`}
+                onClick={() => handleGenreSelect(g.id)}
+              >
+                {g.name}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Language Filter Pills */}
         <div className="home_lang_filters" style={{ padding: 0, margin: 0 }}>
