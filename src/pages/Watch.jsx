@@ -47,8 +47,18 @@ import { fetchHealthyStreams } from "../services/backend";
 
 const FALLBACK_EMBED_SERVERS = [
   {
+    id: "viduki",
+    shortName: "Server 1: Viduki",
+    isEmbed: true,
+    sandboxSupported: false,
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://www.viduki.net/1/tv/${id}/${s}/${e}`
+        : `https://www.viduki.net/1/movie/${id}`,
+  },
+  {
     id: "anyembed",
-    shortName: "Server 1: AnyEmbed",
+    shortName: "Server 2: AnyEmbed",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -58,7 +68,7 @@ const FALLBACK_EMBED_SERVERS = [
   },
   {
     id: "vidnest",
-    shortName: "Server 2: VidNest",
+    shortName: "Server 3: VidNest",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
@@ -67,22 +77,24 @@ const FALLBACK_EMBED_SERVERS = [
         : `https://vidnest.fun/movie/${id}`,
   },
   {
+    id: "vidora",
+    shortName: "Server 4: Vidora",
+    isEmbed: true,
+    sandboxSupported: false,
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://vidora.ac/tv/${id}/${s}/${e}`
+        : `https://vidora.ac/movie/${id}`,
+  },
+  {
     id: "vidrock",
-    shortName: "Server 3: VidRock",
+    shortName: "Server 5: VidRock",
     isEmbed: true,
     sandboxSupported: false,
     getUrl: (id, type, s, e) =>
       type === "tv"
         ? `https://vidrock.net/tv/${id}/${s}/${e}`
         : `https://vidrock.net/movie/${id}`,
-  },
-  {
-    id: "vidsrc-su",
-    shortName: "Server 4: VidSrc",
-    tvOnly: true,
-    isEmbed: true,
-    sandboxSupported: false,
-    getUrl: (id, type, s, e) => `https://vidsrc.su/embed/tv/${id}/${s}/${e}`,
   },
 ];
 
@@ -114,7 +126,7 @@ function Watch() {
 
   const [dynamicServers, setDynamicServers] = useState(() => getDefaultServersForType(type));
   const [checkingServers, setCheckingServers] = useState(false);
-  const [selectedServer, setSelectedServer] = useState("anyembed");
+  const [selectedServer, setSelectedServer] = useState("viduki");
   const [reloadNonce, setReloadNonce] = useState(0);
   const [popupShield, setPopupShield] = useState(false);
   const [lightsOff, setLightsOff] = useState(false);
@@ -317,7 +329,7 @@ function Watch() {
   useEffect(() => {
     setDismissedNotice(false);
     setDynamicServers(getDefaultServersForType(type));
-    setSelectedServer("anyembed");
+    setSelectedServer("viduki");
     setInList(isInWatchlist(id));
     setLiked(isLiked(id));
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -806,7 +818,7 @@ function Watch() {
                       <button
                         type="button"
                         className="watch_notice_btn"
-                        onClick={() => setSelectedServer(embedServers[0]?.id || "anyembed")}
+                        onClick={() => setSelectedServer(embedServers[0]?.id || "viduki")}
                       >
                         Try Stream Server 1
                       </button>

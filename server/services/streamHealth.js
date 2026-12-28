@@ -17,9 +17,17 @@ const MOBILE_UA =
 
 /**
  * Curated embed providers verified playing on Laptop, Tablet, AND Mobile (390x844)
- * for movies & TV series, ordered by cross-device reliability and subtitle support.
+ * for BOTH movies & TV series, ordered by zero-popup UX, subtitle richness, and reliability.
  */
 const CANDIDATE_EMBED_PROVIDERS = [
+  {
+    id: "viduki",
+    name: "Viduki",
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://www.viduki.net/1/tv/${id}/${s}/${e}`
+        : `https://www.viduki.net/1/movie/${id}`,
+  },
   {
     id: "anyembed",
     name: "AnyEmbed",
@@ -37,18 +45,20 @@ const CANDIDATE_EMBED_PROVIDERS = [
         : `https://vidnest.fun/movie/${id}`,
   },
   {
+    id: "vidora",
+    name: "Vidora",
+    getUrl: (id, type, s, e) =>
+      type === "tv"
+        ? `https://vidora.ac/tv/${id}/${s}/${e}`
+        : `https://vidora.ac/movie/${id}`,
+  },
+  {
     id: "vidrock",
     name: "VidRock",
     getUrl: (id, type, s, e) =>
       type === "tv"
         ? `https://vidrock.net/tv/${id}/${s}/${e}`
         : `https://vidrock.net/movie/${id}`,
-  },
-  {
-    id: "vidsrc-su",
-    name: "VidSrc",
-    tvOnly: true,
-    getUrl: (id, type, s, e) => `https://vidsrc.su/embed/tv/${id}/${s}/${e}`,
   },
 ];
 
