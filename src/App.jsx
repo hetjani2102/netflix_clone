@@ -11,6 +11,7 @@ import MovieDetails from "./pages/MovieDetails";
 import Watch from "./pages/Watch";
 import BrowseCategory from "./pages/BrowseCategory";
 import Popular from "./pages/Popular";
+import TopicPage from "./pages/TopicPage";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -59,6 +60,15 @@ function App() {
           element={
             <ProtectedRoute>
               <Popular />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/topic/:slug"
+          element={
+            <ProtectedRoute>
+              <TopicPage />
             </ProtectedRoute>
           }
         />

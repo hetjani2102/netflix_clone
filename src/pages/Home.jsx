@@ -1,23 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Globe, Flame, Compass, Clapperboard, Smile, Ghost, Heart } from "lucide-react";
+import { Globe } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Banner from "../components/Banner";
 import Row from "../components/Row";
 import Footer from "../components/Footer";
 import ToastContainer from "../components/Toast";
 import requests from "../services/requests";
+import { STREAM_TOPICS } from "../data/topics";
 import { STREAM_LANGUAGES, buildHomeFilteredUrl } from "../utils/languages";
 import { getContinueWatching } from "../services/storage";
-
-const HOME_TOPICS = [
-  { id: "action", title: "Action & Thrillers", sub: "View Movies", path: "/movies?genre=28", tone: "teal", Icon: Flame },
-  { id: "scifi", title: "Sci-Fi & Future", sub: "View Movies", path: "/movies?genre=878", tone: "ocean", Icon: Compass },
-  { id: "drama", title: "Binge Dramas", sub: "View Series", path: "/tv?genre=18", tone: "indigo", Icon: Clapperboard },
-  { id: "comedy", title: "Smart Comedy", sub: "View Movies", path: "/movies?genre=35", tone: "amber", Icon: Smile },
-  { id: "horror", title: "Horror & Dark", sub: "View Movies", path: "/movies?genre=27", tone: "crimson", Icon: Ghost },
-  { id: "romance", title: "Romance Stories", sub: "View Movies", path: "/movies?genre=10749", tone: "rose", Icon: Heart },
-];
 
 const HOME_QUICK_FILTERS = [
   { id: "trending", label: "All Trending", fetchUrl: requests.fetchTrending, explorePath: "/popular", mediaType: "movie" },
@@ -89,12 +81,12 @@ function Home() {
             </div>
           </div>
           <div className="home_topics_row">
-            {HOME_TOPICS.map(({ id, title, sub, path, tone, Icon }) => (
+            {STREAM_TOPICS.map(({ slug, title, sub, tone, Icon }) => (
               <button
-                key={id}
+                key={slug}
                 type="button"
                 className={`home_topic_card tone_${tone}`}
-                onClick={() => navigate(path)}
+                onClick={() => navigate(`/topic/${slug}`)}
               >
                 <div className="home_topic_text">
                   <h3>{title}</h3>

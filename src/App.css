@@ -6987,3 +6987,309 @@ h1, h2, h3, .banner_title, .details_title, .landing_title, .row_title, .ott_logo
     -webkit-text-stroke: 2px rgba(229, 9, 20, 0.85);
   }
 }
+
+/* ==========================================================================
+   DEDICATED TOPIC PAGES (/topic/:slug)
+   ========================================================================== */
+
+.topic_page {
+  min-height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  padding-bottom: 60px;
+}
+
+.topic_hero_banner {
+  position: relative;
+  margin-top: 72px;
+  width: 100%;
+  min-height: 58vh;
+  background-color: #0b0e17;
+  background-size: cover;
+  background-position: center top;
+  display: flex;
+  align-items: flex-end;
+  padding: 40px 4% 34px;
+  overflow: hidden;
+}
+
+.topic_hero_vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, #090a0f 0%, transparent 16%),
+    radial-gradient(circle at 82% 24%, var(--topic-glow, rgba(229, 9, 20, 0.28)), transparent 55%),
+    linear-gradient(
+      to right,
+      rgba(9, 10, 15, 0.96) 0%,
+      rgba(9, 10, 15, 0.82) 48%,
+      rgba(9, 10, 15, 0.35) 100%
+    ),
+    linear-gradient(to top, #090a0f 0%, rgba(9, 10, 15, 0.65) 28%, transparent 72%);
+  pointer-events: none;
+}
+
+.topic_hero_inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.topic_hero_top_bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.topic_hub_badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.topic_hub_badge.tone_teal,
+.topic_switch_pill.tone_teal.active {
+  background: linear-gradient(135deg, #0f766e 0%, #e50914 100%);
+}
+.topic_hub_badge.tone_ocean,
+.topic_switch_pill.tone_ocean.active {
+  background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+}
+.topic_hub_badge.tone_indigo,
+.topic_switch_pill.tone_indigo.active {
+  background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%);
+}
+.topic_hub_badge.tone_amber,
+.topic_switch_pill.tone_amber.active {
+  background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
+}
+.topic_hub_badge.tone_crimson,
+.topic_switch_pill.tone_crimson.active {
+  background: linear-gradient(135deg, #9f1239 0%, #e11d48 100%);
+}
+.topic_hub_badge.tone_rose,
+.topic_switch_pill.tone_rose.active {
+  background: linear-gradient(135deg, #86198f 0%, #db2777 100%);
+}
+
+.topic_hero_heading {
+  font-size: clamp(28px, 4vw, 46px);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.5px;
+  color: #ffffff;
+}
+
+.topic_hero_tagline {
+  font-size: 15px;
+  line-height: 1.55;
+  color: #cbd5e1;
+  max-width: 640px;
+  margin: 0;
+}
+
+.topic_featured_callout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(15, 19, 29, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  max-width: 660px;
+}
+
+.topic_featured_meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #f8fafc;
+}
+
+.topic_featured_tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--topic-accent, #ef4444);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.topic_switcher_strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-top: 6px;
+}
+
+.topic_switcher_strip::-webkit-scrollbar {
+  display: none;
+}
+
+.topic_switch_pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 19, 29, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.topic_switch_pill:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.topic_switch_pill.active {
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 6px 18px var(--topic-glow, rgba(229, 9, 20, 0.35));
+}
+
+.topic_rows_stack {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  margin-top: 24px;
+}
+
+.topic_catalog_section {
+  padding: 36px 4% 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.topic_catalog_header {
+  background: rgba(18, 20, 30, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.topic_catalog_title_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.topic_catalog_title_row h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.topic_media_toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topic_media_toggle .home_filter_chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.topic_filters_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.topic_sort_group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .topic_page {
+    padding-bottom: 96px;
+  }
+
+  .topic_hero_banner {
+    min-height: 440px;
+    padding: 28px 4% 26px;
+  }
+
+  .topic_catalog_header {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .topic_hero_banner {
+    margin-top: 64px;
+    min-height: 360px;
+    padding: 20px 16px 22px;
+  }
+
+  .topic_hero_heading {
+    font-size: 24px;
+  }
+
+  .topic_hero_tagline {
+    font-size: 13px;
+  }
+
+  .topic_featured_callout {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .topic_featured_meta {
+    font-size: 12.5px;
+    gap: 7px;
+  }
+
+  .topic_switch_pill {
+    padding: 6px 11px;
+    font-size: 11.5px;
+  }
+
+  .topic_catalog_section {
+    padding: 24px 16px 8px;
+    gap: 14px;
+  }
+
+  .topic_catalog_title_row h2 {
+    font-size: 17px;
+  }
+}
