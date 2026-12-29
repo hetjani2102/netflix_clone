@@ -202,16 +202,6 @@ function MovieCard({
             </span>
           )}
         </div>
-
-        {hasDismiss && (
-          <button
-            type="button"
-            className="card_mobile_remove_btn"
-            onClick={handleRemoveFromContinue}
-          >
-            <X size={12} /> Remove from Continue
-          </button>
-        )}
       </div>
     </div>
   );

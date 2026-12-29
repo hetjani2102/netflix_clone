@@ -32,7 +32,10 @@ function Row({
     async function fetchMovies() {
       try {
         const res = await api.get(fetchUrl);
-        setMovies(res.data?.results || []);
+        const valid = (res.data?.results || []).filter(
+          (item) => item && (item.poster_path || item.backdrop_path)
+        );
+        setMovies(valid);
       } catch (err) {
         console.error("Row fetch failed", err);
       }

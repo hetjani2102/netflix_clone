@@ -929,21 +929,6 @@ function Watch() {
                   >
                     Next Server →
                   </button>
-                  {isMobileOrTablet && (
-                    <button
-                      type="button"
-                      className="watch_ctrl_chip watch_mobile_tablet_only"
-                      onClick={handleToggleFullscreen}
-                      title="Open player in horizontal fullscreen"
-                    >
-                      {isFullscreen || isExpandedView ? (
-                        <Minimize size={13} />
-                      ) : (
-                        <Maximize size={13} />
-                      )}
-                      {isFullscreen || isExpandedView ? "Exit Fullscreen" : "Fullscreen"}
-                    </button>
-                  )}
                 </>
               )}
               <a

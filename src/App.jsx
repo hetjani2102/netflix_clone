@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
+import { HashRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { hydrateFromServer } from "./services/storage";
 import ErrorBoundary from "./components/ErrorBoundary";
 
@@ -15,6 +15,14 @@ import TopicPage from "./pages/TopicPage";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
+function ScrollToTop() {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [pathname, search]);
+  return null;
+}
+
 function App() {
   useEffect(() => {
     hydrateFromServer();
@@ -22,6 +30,7 @@ function App() {
 
   return (
     <HashRouter>
+      <ScrollToTop />
       <ErrorBoundary>
         <Routes>
         {/* Public Login Route */}

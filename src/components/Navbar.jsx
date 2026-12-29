@@ -81,7 +81,7 @@ function Navbar() {
 
   return (
     <>
-      <nav className={`ott_navbar ${isScrolled ? "scrolled" : ""}`}>
+      <nav className={`ott_navbar ${isScrolled ? "scrolled" : ""} ${searchOpen ? "mobile_search_active" : ""}`}>
       <div className="navbar_left">
         <Link to="/home" className="ott_logo_link" aria-label="VeloxPlay Home">
           <BrandLogo />

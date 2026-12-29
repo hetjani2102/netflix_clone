@@ -64,7 +64,7 @@ function Login() {
               <Search size={20} className="landing_search_icon" />
               <input
                 type="text"
-                placeholder="Search movies, series, or genres..."
+                placeholder="Search movies or series..."
                 value={query}
                 autoComplete="off"
                 spellCheck={false}

@@ -57,7 +57,9 @@ function Watchlist() {
       <div className="watchlist_header">
         <div className="watchlist_title_group">
           <h1>My List</h1>
-          <span className="watchlist_count_badge">{movies.length} titles</span>
+          <span className="watchlist_count_badge">
+            {movies.length} {movies.length === 1 ? "title" : "titles"}
+          </span>
         </div>
 
         {movies.length > 0 && (

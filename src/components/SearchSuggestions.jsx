@@ -98,7 +98,6 @@ export default function SearchSuggestions({
                     src={`https://image.tmdb.org/t/p/w92${thumb}`}
                     alt={title}
                     className="search_suggest_thumb"
-                    loading="lazy"
                   />
                   <div className="search_suggest_info">
                     <span className="search_suggest_title">{title}</span>

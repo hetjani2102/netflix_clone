@@ -1420,6 +1420,12 @@ button {
   transform: scale(1.12);
 }
 
+@media (hover: none), (max-width: 1024px) {
+  .card_dismiss_btn {
+    opacity: 1;
+  }
+}
+
 .card_mobile_remove_btn {
   display: none;
   align-items: center;
@@ -3810,7 +3816,16 @@ button {
   }
 
   .ott_footer {
-    padding-bottom: 84px;
+    padding-bottom: 104px;
+  }
+
+  .ott_watchlist_page,
+  .ott_category_page,
+  .ott_popular_page,
+  .ott_search_page,
+  .ott_details_page,
+  .watch_theater_page {
+    padding-bottom: 96px;
   }
 
   .category_header_bar,
@@ -3878,13 +3893,21 @@ button {
     min-width: 0;
   }
 
+  .ott_navbar.mobile_search_active .navbar_left {
+    opacity: 0;
+    pointer-events: none;
+  }
+
   .ott_search_container.always_visible.open {
     position: fixed;
     top: 11px;
     left: 12px;
     right: 58px;
-    z-index: 1005;
+    z-index: 1010;
     padding: 5px 12px;
+    background: #0d1018;
+    border-color: rgba(229, 9, 20, 0.72);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
   }
 
   .ott_search_container.always_visible.open form {
@@ -4097,6 +4120,13 @@ button {
   .watch_topbar_actions {
     width: 100%;
     flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .watch_action_chip {
+    padding: 6px 10px;
+    font-size: 11.5px;
+    gap: 5px;
   }
 
   .watch_server_bar {
@@ -5057,6 +5087,10 @@ button {
     gap: 8px;
   }
 
+  .watch_ctrl_chip:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .watch_ep_nav_group {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5234,6 +5268,20 @@ button {
 .watch_ep_nav_btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .watch_ep_nav_group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .watch_ep_nav_btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 .watch_below_stage {
@@ -5756,6 +5804,8 @@ button {
   padding: 2px 9px;
   border-radius: var(--radius-full);
   letter-spacing: 0.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
   background: rgba(248, 113, 113, 0.14);
   border: 1px solid rgba(248, 113, 113, 0.4);
   color: #7dd3fc;
@@ -6128,7 +6178,7 @@ button {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #94a3b8;
+  color: #cbd5e1;
 }
 
 .search_suggest_type {
@@ -6165,10 +6215,10 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 11px 16px;
-  background: rgba(229, 9, 20, 0.08);
+  background: rgba(229, 9, 20, 0.12);
   border: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  color: #f87171;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fca5a5;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -6986,13 +7036,13 @@ h1, h2, h3, .banner_title, .details_title, .landing_title, .row_title, .ott_logo
 
 @media (max-width: 640px) {
   .ranked_card_slot {
-    padding-left: 10px;
+    padding-left: 16px;
   }
 
   .side_rank_number {
     font-size: 92px;
     letter-spacing: -4px;
-    margin-right: -14px;
+    margin-right: -12px;
     margin-bottom: 36px;
     -webkit-text-stroke: 2px rgba(229, 9, 20, 0.85);
   }
