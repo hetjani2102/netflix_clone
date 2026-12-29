@@ -1033,14 +1033,14 @@ button {
   display: none;
 }
 
-/* Modern Frosted Chevron Arrows */
+/* Modern Frosted Chevron Arrows — appear smoothly on row hover */
 .row_arrow {
   position: absolute;
   top: 42%;
-  transform: translateY(-50%);
+  transform: translateY(-50%) scale(0.92);
   width: 44px;
   height: 88px;
-  background: rgba(11, 12, 15, 0.85);
+  background: rgba(11, 12, 15, 0.88);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #fff;
@@ -1048,28 +1048,50 @@ button {
   align-items: center;
   justify-content: center;
   z-index: 50;
-  opacity: 0.78;
-  transition: opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease, background-color 0.24s ease, border-color 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
   border-radius: var(--radius-md);
   cursor: pointer;
 }
 
-.row_slider_wrapper:hover .row_arrow {
-  opacity: 1;
-}
-
-.row_arrow:hover {
-  background: rgba(28, 29, 34, 0.96);
-  border-color: var(--accent-primary);
-  color: var(--accent-primary);
+.row_arrow svg {
+  transition: transform 0.22s ease;
 }
 
 .arrow_left {
   left: -18px;
+  transform: translate(-10px, -50%) scale(0.92);
 }
 
 .arrow_right {
   right: -18px;
+  transform: translate(10px, -50%) scale(0.92);
+}
+
+.stream_row:hover .row_arrow,
+.row_slider_wrapper:hover .row_arrow,
+.row_slider_wrapper:focus-within .row_arrow {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(0, -50%) scale(1);
+}
+
+.row_arrow:hover,
+.row_arrow:focus-visible {
+  background: rgba(24, 26, 33, 0.96);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  transform: translate(0, -50%) scale(1.05);
+}
+
+.arrow_left:hover svg {
+  transform: translateX(-2px);
+}
+
+.arrow_right:hover svg {
+  transform: translateX(2px);
 }
 
 /* ==========================================================================
