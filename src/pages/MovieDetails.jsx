@@ -274,7 +274,7 @@ function MovieDetails() {
                       <span className="ep_runtime">{ep.runtime ? `${ep.runtime}m` : "48m"}</span>
                     </div>
                     <p className="ep_overview">
-                      {ep.overview || "No episode synopsis provided."}
+                      {ep.overview || "Stream this episode in HD."}
                     </p>
                   </div>
                 </div>

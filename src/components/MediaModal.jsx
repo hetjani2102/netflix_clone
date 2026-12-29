@@ -459,7 +459,7 @@ function MediaModal({ media, onClose, onSelectMedia }) {
                           <span className="ep_runtime">{ep.runtime ? `${ep.runtime}m` : "48m"}</span>
                         </div>
                         <p className="ep_overview">
-                          {ep.overview || "No episode description available at this moment."}
+                          {ep.overview || "Stream this episode in HD."}
                         </p>
                       </div>
                     </div>
