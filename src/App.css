@@ -3414,25 +3414,6 @@ button {
   margin: 0;
 }
 
-.footer_nav_links {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-.footer_nav_links a {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: #94a3b8;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.footer_nav_links a:hover {
-  color: #f87171;
-}
-
 .footer_bottom_row {
   padding-top: 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.05);

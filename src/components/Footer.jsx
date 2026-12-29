@@ -15,15 +15,6 @@ export default function Footer() {
               Stream movies and series seamlessly with multi-server playback.
             </p>
           </div>
-
-          <nav className="footer_nav_links" aria-label="Footer navigation">
-            <Link to="/home">Home</Link>
-            <Link to="/movies">Movies</Link>
-            <Link to="/tv">TV Shows</Link>
-            <Link to="/popular">New &amp; Popular</Link>
-            <Link to="/watchlist">My List</Link>
-            <Link to="/search">Search</Link>
-          </nav>
         </div>
 
         <div className="footer_bottom_row">
